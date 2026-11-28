@@ -286,6 +286,13 @@
 
                 </p>
 
+                {% for avaliacao in produto.avaliacao_set.all %}
+                  <p class="info-item-comentario">
+                    <strong>{{ avaliacao.id_usuario.nome }}</strong> — nota {{ avaliacao.nota }}/5:
+                    {{ avaliacao.comentario|default:"(Sem comentário)" }}
+                  </p>
+                {% endfor %}
+
               </div>
               <!-- #endregion -->
 
