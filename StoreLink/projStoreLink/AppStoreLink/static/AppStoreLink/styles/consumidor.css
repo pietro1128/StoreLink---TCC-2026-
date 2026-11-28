@@ -1171,8 +1171,24 @@ body.dark
 /* #endregion */
 
 /* #region icones */
-.consumidor-camera-badge .sl-icon { font-size: 22px; }
-.consumidor-editar-btn { display:flex; align-items:center; justify-content:center; gap:8px; }
-.consumidor-logout-btn .sl-icon { font-size:20px; }
-.favorito-coracao .sl-icon { font-size:25px; }
+
+.consumidor-camera-badge .sl-icon {
+  font-size: 22px;
+}
+
+.consumidor-editar-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.consumidor-logout-btn .sl-icon {
+  font-size: 20px;
+}
+
+.favorito-coracao .sl-icon {
+  font-size: 25px;
+}
+
 /* #endregion */
