@@ -23,6 +23,9 @@ from AppStoreLink.services import (
 )
 from django.core.exceptions import ValidationError
 from AppStoreLink.models import validar_foto
+from django.conf import settings
+from django.utils.http import url_has_allowed_host_and_scheme, urlsafe_base64_encode, urlsafe_base64_decode, base36_to_int
+
 
 def _erro_foto(arquivo):
     # Devolve a mensagem de erro se a foto for inválida, ou None se estiver certo
@@ -334,6 +337,9 @@ def recuperar_senha(request):
             link = request.build_absolute_uri(
                 reverse('redefinir-senha', kwargs={'uidb64': uid, 'token': token})
             )
+            
+            if settings.DEBUG:
+                print(f'\n[DEV] Link de redefinição: {link}\n')   # <- NOVO
 
             send_mail(
                 subject='StoreLink - Redefinição de senha',
@@ -361,7 +367,15 @@ def redefinir_senha(request, uidb64, token):
     except (TypeError, ValueError, OverflowError):
         usuario = None
 
-    # Link adulterado, expirado ou já usado
+    print('USUARIO ENCONTRADO:', usuario)
+    if usuario:
+        try:
+            idade = token_recuperacao._num_seconds(token_recuperacao._now()) - base36_to_int(token.split('-')[0])
+        except ValueError:
+            idade = 'token mal formado'
+        print('IDADE DO LINK (segundos):', idade)
+        print('TOKEN VALIDO?:', token_recuperacao.check_token(usuario, token))
+
     if usuario is None or not token_recuperacao.check_token(usuario, token):
         messages.error(request, 'Este link é inválido ou expirou. Solicite um novo.')
         return redirect('recuperar-senha')
