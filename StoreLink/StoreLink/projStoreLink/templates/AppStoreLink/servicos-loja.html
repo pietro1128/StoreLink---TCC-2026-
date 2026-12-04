@@ -1,0 +1,605 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>StoreLink - Serviços</title>
+
+  <link rel="icon" type="image/png" href="{% static 'AppStoreLink/images/icon-dark.png' %}">
+  <link rel="stylesheet" href="{% static 'AppStoreLink/styles/style.css' %}">
+  <link rel="stylesheet" href="{% static 'AppStoreLink/styles/servicos-loja.css' %}">
+  <link rel="stylesheet" href="{% static 'AppStoreLink/styles/mensagens.css' %}">
+  <link rel="stylesheet" href="{% static 'AppStoreLink/styles/icons.css' %}">
+</head>
+
+<body>
+
+  <!-- #region NAVBAR -->
+  <div class="topbar">
+
+    <div class="logo-icon">
+      <img
+        src="{% static 'AppStoreLink/images/icon-dark.png' %}"
+        alt="StoreLink"
+      >
+    </div>
+
+    <a class="nav-btn" href="{% url 'index' %}">
+      Início
+    </a>
+
+    <a class="nav-btn active" href="{% url 'perfil-loja' %}">
+      Sua loja
+    </a>
+
+    <a
+      id="suporte"
+      class="nav-btn"
+      href="{% url 'suporte' %}"
+    >
+      Suporte
+    </a>
+
+    <a class="nav-btn" href="{% url 'tutorial' %}">
+      Como navegar?
+    </a>
+
+    {% if usuario_logado %}
+      <button
+        type="button"
+        class="nav-account-btn"
+        data-url="{% url 'perfil-consumidor' %}"
+      >
+        <span
+          class="sl-icon sl-user"
+          aria-hidden="true"
+        ></span>
+
+        Minha conta
+      </button>
+    {% else %}
+      <button
+        type="button"
+        class="nav-account-btn"
+        data-url="{% url 'cadastro' %}"
+      >
+        Criar conta ou Entrar
+      </button>
+    {% endif %}
+
+    <button
+      type="button"
+      class="theme-toggle"
+    >
+      <span
+        class="sl-icon sl-moon"
+        aria-hidden="true"
+      ></span>
+
+      <span class="theme-label">
+        Modo escuro
+      </span>
+    </button>
+
+  </div>
+  <!-- #endregion -->
+
+
+  <!-- #region PÁGINA -->
+  <main
+    class="servico-page"
+    data-categoria-loja="{{ loja.id_categoria.tipo_categoria|default:'Alimentos' }}"
+  >
+
+    <!-- #region PERFIL LATERAL -->
+    <aside class="servico-perfil">
+
+      <div class="servico-badge">
+        Estabelecimento
+      </div>
+
+
+      <div class="servico-avatar-wrap">
+
+        <div
+          class="servico-avatar {% if usuario_logado.foto %}tem-imagem{% endif %}"
+        >
+
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path
+              d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z"
+            ></path>
+          </svg>
+
+          <img
+            id="preview-responsavel-servico"
+            class="servico-avatar-image"
+            alt="Foto do responsável"
+            {% if usuario_logado.foto %}
+              src="{{ usuario_logado.foto.url }}"
+            {% endif %}
+          >
+
+        </div>
+
+      </div>
+
+
+      <div class="servico-perfil-fields">
+
+        <div class="servico-perfil-field">
+
+          <label>
+            Nome do responsável
+          </label>
+
+          <input
+            type="text"
+            value="{{ usuario_logado.nome }}"
+            readonly
+          >
+
+        </div>
+
+
+        <div class="servico-perfil-field">
+
+          <label>
+            Sobrenome
+          </label>
+
+          <input
+            type="text"
+            value="{{ usuario_logado.sobrenome }}"
+            readonly
+          >
+
+        </div>
+
+      </div>
+
+
+      <form
+        method="POST"
+        action="{% url 'logout' %}"
+        class="servico-logout-form"
+      >
+        {% csrf_token %}
+
+        <button
+          type="submit"
+          class="servico-logout"
+        >
+          Fazer Logout
+
+          <span>
+            <span
+              class="sl-icon sl-logout"
+              aria-hidden="true"
+            ></span>
+          </span>
+        </button>
+
+      </form>
+
+    </aside>
+    <!-- #endregion -->
+
+
+    <!-- #region CONTEÚDO -->
+    <section class="servico-conteudo">
+
+      <div class="servico-topo">
+
+        <a
+          class="servico-voltar"
+          href="{% url 'perfil-loja' %}"
+          aria-label="Voltar"
+          title="Voltar"
+        >
+          <span
+            class="sl-icon sl-arrow-left"
+            aria-hidden="true"
+          ></span>
+        </a>
+
+
+        <div class="servico-topo-info">
+
+          <p class="servico-editar-texto">
+            Editar fotos e informações dos serviços
+          </p>
+
+          <div class="servico-titulo-box">
+
+            <h1>
+              SERVIÇOS{% if loja %} - {{ loja.nome_loja }}{% endif %}
+            </h1>
+
+            <div class="servico-dinheiro">
+              $
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- #region MENSAGENS -->
+      {% if messages %}
+        <div class="messages-container">
+
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+              {{ message }}
+            </div>
+          {% endfor %}
+
+        </div>
+      {% endif %}
+      <!-- #endregion -->
+
+
+      <!-- #region CARDS -->
+      <div
+        class="servico-cards-scroll"
+        id="servicoCards"
+      >
+
+        <!-- #region SERVIÇOS SALVOS -->
+        {% for servico in servicos %}
+
+          <div
+            class="servico-card servico-card-salvo"
+            data-categoria="{{ loja.id_categoria.tipo_categoria }}"
+          >
+
+            <form
+              class="u-contents"
+              method="POST"
+              action="{% url 'servico-excluir' servico.id_servico %}"
+              data-confirm="Excluir o serviço {{ servico.nome_servico|escape }}? Essa ação não pode ser desfeita."
+            >
+              {% csrf_token %}
+
+              <button
+                type="submit"
+                class="servico-excluir-card"
+                aria-label="Excluir serviço"
+                title="Excluir serviço"
+              >
+                <span
+                  class="sl-icon sl-trash"
+                  aria-hidden="true"
+                ></span>
+              </button>
+
+            </form>
+
+
+            <div class="servico-imagem">
+
+              <input
+                class="servico-imagem-input"
+                type="file"
+                name="foto"
+                form="formServico{{ servico.id_servico }}"
+                accept="image/*"
+                hidden
+              >
+
+              {% if servico.foto %}
+
+                <img
+                  class="servico-preview servico-preview-existente"
+                  src="{{ servico.foto.url }}"
+                  alt="{{ servico.nome_servico }}"
+                >
+
+              {% else %}
+
+                <button
+                  type="button"
+                  class="servico-botao-imagem"
+                >
+                  <span
+                    class="sl-icon sl-camera-plus"
+                    aria-hidden="true"
+                  ></span>
+
+                  Adicionar imagem
+                </button>
+
+                <img
+                  class="servico-preview"
+                  alt="Imagem do serviço"
+                >
+
+              {% endif %}
+
+
+              <button
+                type="button"
+                class="servico-trocar-imagem"
+                aria-label="Trocar imagem"
+                title="Trocar imagem"
+              >
+                <span
+                  class="sl-icon sl-camera"
+                  aria-hidden="true"
+                ></span>
+              </button>
+
+            </div>
+
+
+            <div class="servico-card-conteudo">
+
+              <button
+                type="button"
+                class="servico-editar-info"
+                aria-label="Editar informações"
+                title="Editar informações"
+              >
+                <span
+                  class="sl-icon sl-pencil"
+                  aria-hidden="true"
+                ></span>
+              </button>
+
+
+              <form
+                method="POST"
+                action="{% url 'servico-editar' servico.id_servico %}"
+                id="formServico{{ servico.id_servico }}"
+                class="servico-form-salvo"
+                enctype="multipart/form-data"
+              >
+                {% csrf_token %}
+
+
+                <label>
+                  Nome do serviço:
+                </label>
+
+                <input
+                  name="nome_servico"
+                  type="text"
+                  value="{{ servico.nome_servico }}"
+                  placeholder="Nome do serviço"
+                  readonly
+                >
+
+
+                <label>
+                  Preço do serviço:
+                </label>
+
+                <input
+                  name="preco"
+                  type="text"
+                  value="{{ servico.preco }}"
+                  placeholder="R$ 00,00"
+                  readonly
+                >
+
+
+                <label>
+                  Categoria:
+                </label>
+
+                <div class="servico-categoria-salva">
+                  {{ loja.id_categoria.tipo_categoria }}
+                </div>
+
+
+                <label>
+                  Descrição do serviço:
+                </label>
+
+                <textarea
+                  name="descricao"
+                  placeholder="Descrição do serviço..."
+                  readonly
+                >{{ servico.descricao|default:'' }}</textarea>
+
+
+                <button
+                  type="submit"
+                  class="servico-salvar-alteracoes"
+                  hidden
+                >
+                  SALVAR ALTERAÇÕES
+                </button>
+
+              </form>
+
+            </div>
+
+          </div>
+
+        {% endfor %}
+        <!-- #endregion -->
+
+
+        <!-- #region NOVO SERVIÇO -->
+        <div
+          class="servico-card servico-card-novo"
+          id="servicoCardNovo"
+        >
+
+          <button
+            type="button"
+            class="servico-excluir-card servico-cancelar-card"
+            aria-label="Cancelar novo serviço"
+            title="Cancelar novo serviço"
+          >
+            <span
+              class="sl-icon sl-x"
+              aria-hidden="true"
+            ></span>
+          </button>
+
+
+          <div class="servico-imagem servico-imagem-nova">
+
+            <input
+              class="servico-imagem-input"
+              type="file"
+              name="foto"
+              form="formNovoServico"
+              accept="image/*"
+              hidden
+            >
+
+            <button
+              type="button"
+              class="servico-botao-imagem"
+            >
+              <span
+                class="sl-icon sl-camera-plus"
+                aria-hidden="true"
+              ></span>
+
+              Adicionar imagem
+            </button>
+
+            <img
+              class="servico-preview"
+              alt="Imagem do novo serviço"
+            >
+
+            <button
+              type="button"
+              class="servico-trocar-imagem"
+              aria-label="Trocar imagem"
+              title="Trocar imagem"
+            >
+              <span
+                class="sl-icon sl-camera"
+                aria-hidden="true"
+              ></span>
+            </button>
+
+          </div>
+
+
+          <div class="servico-card-conteudo">
+
+            <form
+              method="POST"
+              action="{% url 'servicos-loja' %}"
+              id="formNovoServico"
+              enctype="multipart/form-data"
+            >
+              {% csrf_token %}
+
+
+              <label>
+                Nome do serviço:
+              </label>
+
+              <input
+                name="nome_servico"
+                type="text"
+                placeholder="Nome do serviço"
+                required
+              >
+
+
+              <label>
+                Preço do serviço:
+              </label>
+
+              <input
+                name="preco"
+                type="text"
+                placeholder="R$ 00,00"
+                required
+              >
+
+
+              <label>
+                Categoria:
+              </label>
+
+              <div class="servico-categoria-selecionada">
+                {{ loja.id_categoria.tipo_categoria }}
+              </div>
+
+
+              <label>
+                Descrição do serviço:
+              </label>
+
+              <textarea
+                name="descricao"
+                placeholder="Descrição do serviço..."
+              ></textarea>
+
+
+              <button
+                type="submit"
+                class="servico-salvar"
+              >
+                SALVAR SERVIÇO
+              </button>
+
+            </form>
+
+          </div>
+
+        </div>
+        <!-- #endregion -->
+
+
+        <!-- #region ADICIONAR SERVIÇO -->
+        <div
+          class="servico-criar-card"
+          id="servicoCriarCard"
+        >
+
+          <button
+            type="button"
+            class="servico-criar-card-btn"
+            aria-label="Adicionar serviço"
+            title="Adicionar serviço"
+          >
+            <span
+              class="sl-icon sl-plus"
+              aria-hidden="true"
+            ></span>
+          </button>
+
+          <h2>
+            Adicionar serviço
+          </h2>
+
+          <p>
+            Clique no + para cadastrar outro serviço.
+          </p>
+
+        </div>
+        <!-- #endregion -->
+
+      </div>
+      <!-- #endregion -->
+
+    </section>
+    <!-- #endregion -->
+
+  </main>
+  <!-- #endregion -->
+
+  <script src="{% static 'AppStoreLink/scripts/index.js' %}"></script>
+
+</body>
+</html>

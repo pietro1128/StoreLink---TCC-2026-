@@ -9,10 +9,10 @@
 
 <link rel="icon" type="image/png" href="{% static 'AppStoreLink/images/icon-dark.png' %}">
 
-<link rel="stylesheet" href="{% static 'AppStoreLink/styles/cadastro.css' %}">
-<link rel="stylesheet" href="{% static 'AppStoreLink/styles/mensagens.css' %}">
+<link rel="stylesheet" href="{% static 'AppStoreLink/styles/cadastro.css' %}?v=5">
+<link rel="stylesheet" href="{% static 'AppStoreLink/styles/mensagens.css' %}?v=5">
 
-  <link rel="stylesheet" href="{% static 'AppStoreLink/styles/icons.css' %}">
+  <link rel="stylesheet" href="{% static 'AppStoreLink/styles/icons.css' %}?v=5">
 
 </head>
 
@@ -71,7 +71,7 @@
         src="{% static 'AppStoreLink/images/icon-dark.png' %}"
         alt="StoreLink"
       >
-
+      <span>StoreLink</span>
     </button>
 
     <!-- faixas -->
@@ -138,19 +138,6 @@
       <h2>
         Criar Conta
       </h2>
-
-      <button
-        type="button"
-        class="auth-google-btn"
-        aria-label="Cadastrar com Google"
-      >
-
-        <img
-          src="{% static 'AppStoreLink/images/google-plus.png' %}"
-          alt="Google+"
-        >
-
-      </button>
 
       <form
         class="auth-form"
@@ -337,6 +324,6 @@
 
 <!-- #region js modo escuro -->
   <!-- JS geral do projeto -->
-  <script src="{% static 'AppStoreLink/scripts/index.js' %}"></script>
+  <script src="{% static 'AppStoreLink/scripts/index.js' %}?v=5"></script>
 </body>
 </html>

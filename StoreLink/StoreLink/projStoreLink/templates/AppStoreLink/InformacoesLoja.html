@@ -1,0 +1,820 @@
+{% load static %}
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>
+    StoreLink - {{ loja.nome_loja }}
+  </title>
+
+  <link
+    rel="icon"
+    type="image/png"
+    href="{% static 'AppStoreLink/images/icon-dark.png' %}"
+  >
+
+  <link
+    rel="stylesheet"
+    href="{% static 'AppStoreLink/styles/style.css' %}"
+  >
+
+  <link
+    rel="stylesheet"
+    href="{% static 'AppStoreLink/styles/informacoes-loja.css' %}"
+  >
+
+  <link rel="stylesheet" href="{% static 'AppStoreLink/styles/icons.css' %}">
+
+</head>
+
+<body>
+<!-- #region TOPBAR -->
+
+  <div class="topbar">
+
+    <div class="logo-icon">
+
+      <img
+        src="{% static 'AppStoreLink/images/icon-dark.png' %}"
+        alt="StoreLink"
+      >
+
+    </div>
+
+    <a
+      class="nav-btn active"
+      href="{% url 'index' %}"
+    >
+      Início
+    </a>
+
+    <a
+      class="nav-btn"
+      href="{% url 'perfil-loja' %}"
+    >
+      Sua loja
+    </a>
+
+    <a
+      class="nav-btn"
+      href="{% url 'suporte' %}"
+    >
+      Suporte
+    </a>
+
+    <a
+      class="nav-btn"
+      href="{% url 'tutorial' %}"
+    >
+      Como navegar?
+    </a>
+
+    {% if usuario_logado %}
+
+      <button
+        class="nav-account-btn"
+        data-url="{% url 'perfil-consumidor' %}"
+      >
+        <span class="sl-icon sl-user" aria-hidden="true"></span> Minha conta
+      </button>
+
+    {% else %}
+
+      <button
+        class="nav-account-btn"
+        data-url="{% url 'cadastro' %}"
+      >
+        Criar conta ou Entrar
+      </button>
+
+    {% endif %}
+
+    <button
+      class="theme-toggle"
+    >
+      <span class="sl-icon sl-moon" aria-hidden="true"></span><span class="theme-label">Modo escuro</span>
+    </button>
+
+  </div>
+
+  <!-- #endregion -->
+
+  <!-- #region CONTEÚDO -->
+
+  <main
+    class="
+      info-loja-page
+
+      {% if loja.id_categoria.tipo_categoria == 'Alimentos' %}
+        info-alimentos
+
+      {% elif loja.id_categoria.tipo_categoria == 'Moda' %}
+        info-moda
+
+      {% elif loja.id_categoria.tipo_categoria == 'Esportes' %}
+        info-esportes
+
+      {% elif loja.id_categoria.tipo_categoria == 'Construção' %}
+        info-construcao
+
+      {% elif loja.id_categoria.tipo_categoria == 'Saúde' %}
+        info-saude
+
+      {% elif loja.id_categoria.tipo_categoria == 'Pets' %}
+        info-pets
+
+      {% elif loja.id_categoria.tipo_categoria == 'Ambiente' %}
+        info-ambiente
+
+      {% elif loja.id_categoria.tipo_categoria == 'Tecnologia' %}
+        info-tecnologia
+
+      {% elif loja.id_categoria.tipo_categoria == 'Beleza' %}
+        info-beleza
+
+      {% else %}
+        info-outros
+
+      {% endif %}
+    "
+  >
+
+    <a
+      class="info-voltar"
+      href="{% url 'index' %}"
+      aria-label="Voltar"
+    >
+      <span class="sl-icon sl-arrow-left" aria-hidden="true"></span>
+    </a>
+
+    <div class="info-loja-layout">
+
+      <!-- #region LOJA -->
+
+      <section class="info-loja-card">
+
+        <div class="info-loja-esquerda">
+
+          <div class="info-loja-foto {% if loja.foto_estabelecimento %}tem-imagem{% endif %}">
+
+            {% if loja.foto_estabelecimento %}
+
+              <img
+                src="{{ loja.foto_estabelecimento.url }}"
+                alt="{{ loja.nome_loja }}"
+              >
+
+              <div
+                class="info-sem-imagem u-hidden"
+
+              >
+                Sem imagem cadastrada
+              </div>
+
+            {% else %}
+
+              <div class="info-sem-imagem">
+                Sem imagem cadastrada
+              </div>
+
+            {% endif %}
+
+            {% if eh_dono %}
+
+              <form
+                method="POST"
+                action="{% url 'loja-foto-atualizar' loja.id_loja %}"
+                enctype="multipart/form-data"
+                class="info-loja-foto-form"
+              >
+                {% csrf_token %}
+
+                <input
+                  type="file"
+                  id="foto-estabelecimento-info"
+                  name="foto_estabelecimento"
+                  class="loja-foto-input-auto"
+                  accept="image/jpeg,image/png,image/webp"
+                  hidden
+                >
+
+                <div class="info-loja-foto-acoes">
+
+                  <label
+                    class="info-loja-foto-btn"
+                    for="foto-estabelecimento-info"
+                    title="{% if loja.foto_estabelecimento %}Trocar imagem{% else %}Adicionar imagem{% endif %}"
+                    aria-label="{% if loja.foto_estabelecimento %}Trocar imagem{% else %}Adicionar imagem{% endif %}"
+                  >
+                    <span
+                      class="sl-icon {% if loja.foto_estabelecimento %}sl-camera{% else %}sl-camera-plus{% endif %}"
+                      aria-hidden="true"
+                    ></span>
+
+                    {% if loja.foto_estabelecimento %}
+                      Trocar imagem
+                    {% else %}
+                      Adicionar imagem
+                    {% endif %}
+                  </label>
+
+                  {% if loja.foto_estabelecimento %}
+                    <button
+                      type="submit"
+                      name="remover_foto"
+                      value="1"
+                      class="info-loja-foto-btn info-loja-foto-remover"
+                      data-confirm-click="Deseja remover a imagem desta loja?"
+                      title="Remover imagem"
+                      aria-label="Remover imagem"
+                    >
+                      <span
+                        class="sl-icon sl-trash"
+                        aria-hidden="true"
+                      ></span>
+                      Remover imagem
+                    </button>
+                  {% endif %}
+
+                </div>
+
+              </form>
+
+            {% endif %}
+
+            <form
+              method="POST"
+              action="{% url 'favoritar-loja' loja.id_loja %}"
+            >
+
+              {% csrf_token %}
+
+              <button
+                type="submit"
+                class="info-favoritar"
+                aria-label="Favoritar loja"
+              >
+                <span class="sl-icon sl-heart" aria-hidden="true"></span>
+              </button>
+
+            </form>
+
+          </div>
+
+          <p class="info-subtitulo">
+            Fotos e informações
+          </p>
+
+          <a
+            class="info-acesso-btn"
+            href="{% url 'InformacoesProduto' loja.id_loja %}"
+          >
+            PRODUTOS
+          </a>
+
+          <a
+            class="info-acesso-btn"
+            href="{% url 'InformacoesServico' loja.id_loja %}"
+          >
+            SERVIÇOS
+          </a>
+
+          <!-- #region AÇÕES DO PROPRIETÁRIO -->
+
+          {% if eh_dono %}
+
+            <div class="info-loja-acoes">
+
+              <button
+                type="button"
+                class="info-editar-loja"
+              >
+                <span class="sl-icon sl-pencil" aria-hidden="true"></span> EDITAR LOJA
+              </button>
+
+              <form method="POST" action="{% url 'loja-excluir' loja.id_loja %}" class="info-excluir-form">
+                {% csrf_token %}
+                <button type="submit" class="info-excluir-loja">
+                  <span class="sl-icon sl-trash" aria-hidden="true"></span> EXCLUIR LOJA
+                </button>
+              </form>
+
+            </div>
+
+          {% endif %}
+
+          <!-- #endregion -->
+
+        </div>
+
+        <!-- #region DADOS -->
+
+        <div class="info-loja-dados">
+
+          <!-- #region VISUALIZAÇÃO -->
+
+          <div class="info-loja-visualizacao">
+
+            <h2>
+              NOME
+            </h2>
+
+            <div class="info-campo">
+
+              <strong>
+                Nome do Estabelecimento
+              </strong>
+
+              <span class="js-loja-nome">
+                {{ loja.nome_loja }}
+              </span>
+
+            </div>
+
+            <h2>
+              LOCALIZAÇÃO
+            </h2>
+
+            <div class="info-localizacao-grid">
+
+              <div class="info-campo">
+
+                <strong>
+                  Rua
+                </strong>
+
+                <span class="js-loja-rua">
+                  {{ loja.id_endereco.rua }}
+                </span>
+
+              </div>
+
+              <div class="info-campo">
+
+                <strong>
+                  Número
+                </strong>
+
+                <span class="js-loja-numero">
+                  {{ loja.id_endereco.numero_estabelecimento }}
+                </span>
+
+              </div>
+
+              <div class="info-campo">
+
+                <strong>
+                  CEP
+                </strong>
+
+                <span class="js-loja-cep">
+                  {{ loja.id_endereco.cep }}
+                </span>
+
+              </div>
+
+            </div>
+
+            <h2>
+              INFORMAÇÕES
+            </h2>
+
+            <div class="info-campo">
+
+              <strong>
+                E-mail
+              </strong>
+
+              <span class="js-loja-email">
+                {{ loja.email_loja }}
+              </span>
+
+            </div>
+
+            <div class="info-campo">
+
+              <strong>
+                Telefone
+              </strong>
+
+              <span class="js-loja-telefone">
+
+                {% if loja.telefone_loja %}
+                  {{ loja.telefone_loja }}
+                {% else %}
+                  Não informado
+                {% endif %}
+
+              </span>
+
+            </div>
+
+            <div class="info-campo">
+
+              <strong>
+                CNPJ
+              </strong>
+
+              <span class="js-loja-cnpj">
+                {{ loja.cnpj }}
+              </span>
+
+            </div>
+
+            <div class="info-campo">
+
+              <strong>
+                Link de Loja virtual
+              </strong>
+
+              {% if loja.link %}
+
+                <a
+                  class="js-loja-link info-loja-link"
+                  href="{{ loja.link }}"
+                  data-link="{{ loja.link }}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Acessar loja virtual <span class="sl-icon sl-external" aria-hidden="true"></span>
+                </a>
+
+              {% else %}
+
+                <span
+                  class="js-loja-link"
+                  data-link=""
+                >
+                  Não possui
+                </span>
+
+              {% endif %}
+
+            </div>
+
+            <div class="info-classificacao">
+
+              <strong>
+                Classificação da Loja
+              </strong>
+
+              <span class="js-loja-categoria">
+                {{ loja.id_categoria.tipo_categoria }}
+              </span>
+
+            </div>
+
+          </div>
+
+          <!-- #endregion -->
+
+          <!-- #region EDIÇÃO -->
+
+          {% if eh_dono %}
+
+            <form
+              method="POST"
+              action="{% url 'loja-editar' loja.id_loja %}"
+              class="info-loja-edicao"
+            >
+
+              {% csrf_token %}
+
+              <h2>
+                EDITAR LOJA
+              </h2>
+
+              <label>
+                Nome do Estabelecimento
+              </label>
+
+              <input
+                type="text"
+                name="nome_loja"
+                class="js-editar-loja-nome"
+                value="{{ loja.nome_loja }}"
+              >
+
+              <label>
+                Rua
+              </label>
+
+              <input
+                type="text"
+                name="rua"
+                class="js-editar-loja-rua"
+                value="{{ loja.id_endereco.rua }}"
+              >
+
+              <div class="info-loja-edicao-row">
+
+                <div>
+
+                  <label>
+                    Número
+                  </label>
+
+                  <input
+                    type="text"
+                    name="numero"
+                    class="js-editar-loja-numero"
+                    value="{{ loja.id_endereco.numero_estabelecimento }}"
+                  >
+
+                </div>
+
+                <div>
+
+                  <label>
+                    CEP
+                  </label>
+
+                  <input
+                    type="text"
+                    name="cep"
+                    class="js-editar-loja-cep"
+                    value="{{ loja.id_endereco.cep }}"
+                  >
+
+                </div>
+
+              </div>
+
+              <label>
+                E-mail
+              </label>
+
+              <input
+                type="email"
+                name="email_loja"
+                class="js-editar-loja-email"
+                value="{{ loja.email_loja }}"
+              >
+
+              <label>
+                Telefone
+              </label>
+
+              <input
+                type="text"
+                name="telefone_loja"
+                class="js-editar-loja-telefone"
+                value="{{ loja.telefone_loja|default:'' }}"
+              >
+
+              <label>
+                CNPJ
+              </label>
+
+              <input
+                type="text"
+                name="cnpj"
+                class="js-editar-loja-cnpj"
+                value="{{ loja.cnpj }}"
+              >
+
+              <label>
+                Link de Loja virtual
+              </label>
+
+              <input
+                type="text"
+                name="link_loja"
+                class="js-editar-loja-link"
+                value="{{ loja.link|default:'' }}"
+              >
+
+              <label>
+                Classificação da Loja
+              </label>
+
+              <select
+                name="categoria"
+                class="js-editar-loja-categoria"
+                required
+              >
+
+                {% for categoria in categorias %}
+
+                  <option
+                    value="{{ categoria.tipo_categoria }}"
+                    {% if categoria.id_categoria == loja.id_categoria.id_categoria %}selected{% endif %}
+                  >
+                    {{ categoria.tipo_categoria }}
+                  </option>
+
+                {% endfor %}
+
+              </select>
+
+              <div class="info-loja-edicao-botoes">
+
+                <button
+                  type="submit"
+                  class="info-loja-salvar"
+                >
+                  Salvar alterações
+                </button>
+
+                <button
+                  type="button"
+                  class="info-loja-cancelar"
+                >
+                  Cancelar
+                </button>
+
+              </div>
+
+            </form>
+
+          {% endif %}
+
+          <!-- #endregion -->
+
+        </div>
+
+        <!-- #endregion -->
+
+      </section>
+
+      <!-- #endregion -->
+
+      <!-- #region COMENTÁRIOS -->
+
+      <aside class="info-comentarios">
+
+        <h2>
+          COMENTÁRIOS
+        </h2>
+
+        <div class="info-comentarios-lista">
+
+          {% for avaliacao in avaliacoes %}
+
+            <article class="info-comentario-card">
+
+              <div class="info-comentario-topo">
+
+                <div class="info-comentario-avatar">
+                  <span class="sl-icon sl-user" aria-hidden="true"></span>
+                </div>
+
+                <div>
+
+                  <strong>
+                    {{ avaliacao.id_usuario.nome }}
+                    {{ avaliacao.id_usuario.sobrenome|default:'' }}
+                  </strong>
+
+                  <div class="info-nota-estrelas">
+
+                    {% if avaliacao.nota >= 1 %}<span class="sl-icon sl-star-fill" aria-hidden="true"></span>{% else %}<span class="sl-icon sl-star" aria-hidden="true"></span>{% endif %}
+                    {% if avaliacao.nota >= 2 %}<span class="sl-icon sl-star-fill" aria-hidden="true"></span>{% else %}<span class="sl-icon sl-star" aria-hidden="true"></span>{% endif %}
+                    {% if avaliacao.nota >= 3 %}<span class="sl-icon sl-star-fill" aria-hidden="true"></span>{% else %}<span class="sl-icon sl-star" aria-hidden="true"></span>{% endif %}
+                    {% if avaliacao.nota >= 4 %}<span class="sl-icon sl-star-fill" aria-hidden="true"></span>{% else %}<span class="sl-icon sl-star" aria-hidden="true"></span>{% endif %}
+                    {% if avaliacao.nota >= 5 %}<span class="sl-icon sl-star-fill" aria-hidden="true"></span>{% else %}<span class="sl-icon sl-star" aria-hidden="true"></span>{% endif %}
+
+                  </div>
+
+                </div>
+
+              </div>
+
+              <p>
+                {{ avaliacao.comentario }}
+              </p>
+
+              {% if request.session.usuario_id == avaliacao.id_usuario_id %}
+
+                <div class="info-comentario-acoes">
+
+                  <button type="button" class="info-comentario-editar">
+                    <span class="sl-icon sl-pencil" aria-hidden="true"></span> Editar
+                  </button>
+
+                  <form method="POST" action="{% url 'avaliacao-excluir' avaliacao.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="info-comentario-excluir" data-confirm-click="Deseja excluir este comentário?">
+                      <span class="sl-icon sl-trash" aria-hidden="true"></span> Excluir
+                    </button>
+                  </form>
+
+                </div>
+
+                <form method="POST" action="{% url 'avaliar-loja' loja.id_loja %}" class="info-comentario-edicao">
+                  {% csrf_token %}
+
+                  <label>Nota</label>
+
+                  <div class="info-estrelas info-estrelas-edicao">
+                    <input type="radio" id="edit-{{ avaliacao.pk }}-5" name="nota" value="5" {% if avaliacao.nota == 5 %}checked{% endif %}>
+                    <label for="edit-{{ avaliacao.pk }}-5"><span class="sl-icon sl-star-fill" aria-hidden="true"></span></label>
+
+                    <input type="radio" id="edit-{{ avaliacao.pk }}-4" name="nota" value="4" {% if avaliacao.nota == 4 %}checked{% endif %}>
+                    <label for="edit-{{ avaliacao.pk }}-4"><span class="sl-icon sl-star-fill" aria-hidden="true"></span></label>
+
+                    <input type="radio" id="edit-{{ avaliacao.pk }}-3" name="nota" value="3" {% if avaliacao.nota == 3 %}checked{% endif %}>
+                    <label for="edit-{{ avaliacao.pk }}-3"><span class="sl-icon sl-star-fill" aria-hidden="true"></span></label>
+
+                    <input type="radio" id="edit-{{ avaliacao.pk }}-2" name="nota" value="2" {% if avaliacao.nota == 2 %}checked{% endif %}>
+                    <label for="edit-{{ avaliacao.pk }}-2"><span class="sl-icon sl-star-fill" aria-hidden="true"></span></label>
+
+                    <input type="radio" id="edit-{{ avaliacao.pk }}-1" name="nota" value="1" {% if avaliacao.nota == 1 %}checked{% endif %}>
+                    <label for="edit-{{ avaliacao.pk }}-1"><span class="sl-icon sl-star-fill" aria-hidden="true"></span></label>
+                  </div>
+
+                  <label>Comentário</label>
+
+                  <textarea name="comentario" maxlength="1000" required>{{ avaliacao.comentario|default:'' }}</textarea>
+
+                  <div class="info-edicao-acoes">
+                    <button type="submit" class="info-edicao-salvar">Salvar</button>
+                    <button type="button" class="info-edicao-cancelar">Cancelar</button>
+                  </div>
+                </form>
+
+              {% endif %}
+
+            </article>
+
+          {% empty %}
+
+            <div class="info-comentarios-vazio">
+              Nenhum comentário cadastrado para esta loja ainda.
+            </div>
+
+          {% endfor %}
+
+        </div>
+
+        <form
+          method="POST"
+          action="{% url 'avaliar-loja' loja.id_loja %}"
+          class="info-comentario-form"
+        >
+
+          {% csrf_token %}
+
+          <label>
+            Nota
+          </label>
+
+          <div class="info-estrelas">
+
+            <input type="radio" id="estrela5" name="nota" value="5" required>
+            <label for="estrela5"><span class="sl-icon sl-star-fill" aria-hidden="true"></span></label>
+
+            <input type="radio" id="estrela4" name="nota" value="4">
+            <label for="estrela4"><span class="sl-icon sl-star-fill" aria-hidden="true"></span></label>
+
+            <input type="radio" id="estrela3" name="nota" value="3">
+            <label for="estrela3"><span class="sl-icon sl-star-fill" aria-hidden="true"></span></label>
+
+            <input type="radio" id="estrela2" name="nota" value="2">
+            <label for="estrela2"><span class="sl-icon sl-star-fill" aria-hidden="true"></span></label>
+
+            <input type="radio" id="estrela1" name="nota" value="1">
+            <label for="estrela1"><span class="sl-icon sl-star-fill" aria-hidden="true"></span></label>
+
+          </div>
+
+          <label for="comentario-loja">
+            Comentário
+          </label>
+
+          <textarea
+            id="comentario-loja"
+            name="comentario"
+            maxlength="1000"
+            placeholder="Escreva seu comentário..."
+          ></textarea>
+
+          <button type="submit">
+            <span class="sl-icon sl-chat" aria-hidden="true"></span> ENVIAR COMENTÁRIO
+          </button>
+
+        </form>
+
+      </aside>
+
+      <!-- #endregion -->
+
+    </div>
+
+  </main>
+
+  <!-- #endregion -->
+  <!-- JS geral do projeto -->
+  <script src="{% static 'AppStoreLink/scripts/index.js' %}"></script>
+</body>
+
+</html>

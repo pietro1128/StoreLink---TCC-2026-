@@ -3,719 +3,343 @@
 <html lang="pt-BR">
 
 <head>
-
   <meta charset="UTF-8">
-
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
-  >
-
-  <title>
-    StoreLink - Como navegar?
-  </title>
-
-  <link
-    rel="icon"
-    type="image/png"
-    href="{% static 'AppStoreLink/images/icon-dark.png' %}"
-  >
-
-  <link
-    rel="stylesheet"
-    href="{% static 'AppStoreLink/styles/style.css' %}"
-  >
-
-  <link
-    rel="stylesheet"
-    href="{% static 'AppStoreLink/styles/tutorial.css' %}"
-  >
-
-  <link
-    rel="stylesheet"
-    href="{% static 'AppStoreLink/styles/icons.css' %}"
-  >
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StoreLink - Como navegar?</title>
+  <link rel="icon" type="image/png" href="{% static 'AppStoreLink/images/icon-dark.png' %}">
+  <link rel="stylesheet" href="{% static 'AppStoreLink/styles/style.css' %}?v=5">
+  <link rel="stylesheet" href="{% static 'AppStoreLink/styles/tutorial.css' %}?v=5">
+  <link rel="stylesheet" href="{% static 'AppStoreLink/styles/mensagens.css' %}?v=5">
+  <link rel="stylesheet" href="{% static 'AppStoreLink/styles/icons.css' %}?v=5">
 </head>
 
 <body>
 
-  <!-- #region modo escuro -->
-  <!-- O modo escuro é controlado pelo index.js -->
-  <!-- #endregion -->
-
-
   <!-- #region navbar -->
-  <!-- Barra de navegação do topo -->
-  <div class="topbar">
-
-    <div class="logo-icon">
-
-      <img
-        src="{% static 'AppStoreLink/images/icon-dark.png' %}"
-        alt="StoreLink"
-      >
-
-    </div>
-
-    <a
-      class="nav-btn"
-      href="{% url 'index' %}"
-    >
-      Início
-    </a>
-
-    <a
-      class="nav-btn"
-      href="{% url 'perfil-loja' %}"
-    >
-      Sua loja
-    </a>
-
-    <a
-      class="nav-btn"
-      href="{% url 'suporte' %}"
-    >
-      Suporte
-    </a>
-
-    <a
-      class="nav-btn active"
-      href="{% url 'tutorial' %}"
-    >
-      Como navegar?
-    </a>
-
-    {% if usuario_logado %}
-
-      <button
-        class="nav-account-btn"
-        data-url="{% url 'perfil-consumidor' %}"
-      >
-        <span
-          class="sl-icon sl-user"
-          aria-hidden="true"
-        ></span>
-
-        Minha conta
-      </button>
-
-    {% else %}
-
-      <button
-        class="nav-account-btn"
-        data-url="{% url 'cadastro' %}"
-      >
-        Criar conta ou Entrar
-      </button>
-
-    {% endif %}
-
-    <button class="theme-toggle">
-
-      <span
-        class="sl-icon sl-moon"
-        aria-hidden="true"
-      ></span>
-
-      <span class="theme-label">
-        Modo escuro
-      </span>
-
+  <header class="topbar">
+    <button type="button" class="mobile-cat-btn" aria-label="Abrir categorias">
+      <span class="sl-icon sl-cat-outros" aria-hidden="true"></span>
+      <span>Categorias</span>
     </button>
 
-  </div>
+    <a class="topbar-brand" href="{% url 'index' %}" aria-label="StoreLink - Página inicial">
+      <div class="logo-icon">
+        <img class="brand-icon-light" src="{% static 'AppStoreLink/images/icon.png' %}" alt="StoreLink">
+        <img class="brand-icon-dark" src="{% static 'AppStoreLink/images/icon-dark.png' %}" alt="StoreLink">
+      </div>
+      <span class="brand-name">Store<span class="brand-accent">Link</span></span>
+    </a>
+
+    <nav class="topbar-nav" aria-label="Navegação principal">
+      <a class="nav-btn" href="{% url 'index' %}">Início</a>
+      <a class="nav-btn" href="{% url 'perfil-loja' %}">Sua loja</a>
+      <a class="nav-btn" href="{% url 'suporte' %}">Suporte</a>
+      <a class="nav-btn active" href="{% url 'tutorial' %}">Como navegar?</a>
+    </nav>
+
+    <div class="topbar-actions">
+      {% if usuario_logado %}
+        <button type="button" class="nav-account-btn" data-url="{% url 'perfil-consumidor' %}">
+          <span class="sl-icon sl-user" aria-hidden="true"></span>
+          Minha conta
+        </button>
+      {% else %}
+        <button type="button" class="nav-account-btn" data-url="{% url 'cadastro' %}">
+          <span class="sl-icon sl-user" aria-hidden="true"></span>
+          Criar conta ou Entrar
+        </button>
+      {% endif %}
+
+      <button type="button" class="theme-toggle">
+        <span class="sl-icon sl-moon" aria-hidden="true"></span>
+        <span class="theme-label">Modo escuro</span>
+      </button>
+
+      <button type="button" class="mobile-menu-btn" aria-label="Abrir menu">
+        <span class="sl-icon sl-menu" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
   <!-- #endregion -->
 
+  <div class="app-shell">
 
-  <!-- #region sidebar -->
-  <!-- Menu lateral com todas as categorias -->
-  <div class="sidebar-trigger"></div>
+    <!-- #region sidebar -->
+    <div class="sidebar-trigger"></div>
 
-  <div class="sidebar">
+    <aside class="sidebar" aria-label="Categorias">
+      <div class="sidebar-header-mobile">
+        <strong>Categorias</strong>
+        <button type="button" class="sidebar-close-btn" aria-label="Fechar categorias">
+          <span class="sl-icon sl-x" aria-hidden="true"></span>
+        </button>
+      </div>
 
-    <a
-      class="cat-btn cat-alimentos"
-      href="{% url 'CatAlimentos' %}"
-    >
-      Alimentos
-    </a>
-
-    <a
-      class="cat-btn cat-moda"
-      href="{% url 'CatModa' %}"
-    >
-      Moda
-    </a>
-
-    <a
-      class="cat-btn cat-esportes"
-      href="{% url 'CatEsportes' %}"
-    >
-      Esportes
-    </a>
-
-    <a
-      class="cat-btn cat-construcao"
-      href="{% url 'CatConstrucao' %}"
-    >
-      Construção
-    </a>
-
-    <a
-      class="cat-btn cat-saude"
-      href="{% url 'CatSaude' %}"
-    >
-      Saúde
-    </a>
-
-    <a
-      class="cat-btn cat-pets"
-      href="{% url 'CatPets' %}"
-    >
-      Pets
-    </a>
-
-    <a
-      class="cat-btn cat-ambiente"
-      href="{% url 'CatAmbiente' %}"
-    >
-      Ambiente
-    </a>
-
-    <a
-      class="cat-btn cat-tecnologia"
-      href="{% url 'CatTecnologia' %}"
-    >
-      Tecnologia
-    </a>
-
-    <a
-      class="cat-btn cat-beleza"
-      href="{% url 'CatBeleza' %}"
-    >
-      Beleza
-    </a>
-
-    <a
-      class="cat-btn cat-outros"
-      href="{% url 'CatOutros' %}"
-    >
-      Outros
-    </a>
-
-  </div>
-  <!-- #endregion -->
-
-
-  <!-- #region página -->
-  <main class="tutorial-page">
-
-    <!-- #region apresentação -->
-    <section class="tutorial-apresentacao">
-
-      <span class="tutorial-tag">
-        GUIA STORELINK
-      </span>
-
-      <h1>
-        COMO NAVEGAR?
-      </h1>
-
-      <p>
-        Aprenda de forma rápida como utilizar as principais
-        funções do StoreLink.
-      </p>
-
-      <a
-        class="tutorial-comecar"
-        href="#passo-1"
-      >
-        COMEÇAR TUTORIAL
-
-        <span
-          class="sl-icon sl-arrow-down"
-          aria-hidden="true"
-        ></span>
+      <a class="cat-btn cat-alimentos {% if categoria == 'Alimentos' %}cat-active{% endif %}" href="{% url 'CatAlimentos' %}">
+        <span class="sl-icon sl-cat-alimentos" aria-hidden="true"></span>
+        <span>Alimentos</span>
+        <span class="sl-icon sl-chevron-right cat-chevron" aria-hidden="true"></span>
       </a>
 
-    </section>
-    <!-- #endregion -->
-
-
-    <!-- #region tutorial 1 -->
-    <section
-      class="tutorial-passo"
-      id="passo-1"
-    >
-
-      <div class="tutorial-texto">
-
-        <span class="tutorial-numero">
-          01
-        </span>
-
-        <div>
-
-          <h2>
-            Pesquise no StoreLink
-          </h2>
-
-          <p>
-            Na página inicial você encontra a barra de
-            pesquisa principal do StoreLink.
-          </p>
-
-          <p>
-            Utilize a barra de pesquisa para encontrar
-            a loja ou produto que desejar.
-          </p>
-
-        </div>
-
-      </div>
-
-      <div class="tutorial-imagem">
-
-        <img
-          src="{% static 'AppStoreLink/images/tutorial 1.png' %}"
-          alt="Tutorial 1 - Barra de pesquisa do StoreLink"
-        >
-
-      </div>
-
-    </section>
-    <!-- #endregion -->
-
-
-    <!-- #region tutorial 2 -->
-    <section class="tutorial-passo tutorial-invertido">
-
-      <div class="tutorial-texto">
-
-        <span class="tutorial-numero">
-          02
-        </span>
-
-        <div>
-
-          <h2>
-            Navegue pelas categorias
-          </h2>
-
-          <p>
-            Passe o mouse pela lateral esquerda da página
-            para abrir o menu de categorias.
-          </p>
-
-          <p>
-            Navegue pelas categorias para encontrar
-            o tipo de loja que procura.
-          </p>
-
-        </div>
-
-      </div>
-
-      <div class="tutorial-imagem">
-
-        <img
-          src="{% static 'AppStoreLink/images/tutorial 2.png' %}"
-          alt="Tutorial 2 - Categorias do StoreLink"
-        >
-
-      </div>
-
-    </section>
-    <!-- #endregion -->
-
-
-    <!-- #region tutorial 3 -->
-    <section class="tutorial-passo">
-
-      <div class="tutorial-texto">
-
-        <span class="tutorial-numero">
-          03
-        </span>
-
-        <div>
-
-          <h2>
-            Conheça o estabelecimento
-          </h2>
-
-          <p>
-            Ao selecionar uma loja, o StoreLink apresenta
-            as principais informações do estabelecimento.
-          </p>
-
-          <p>
-            Você poderá visualizar endereço, telefone,
-            e-mail, classificação e outras informações.
-          </p>
-
-        </div>
-
-      </div>
-
-      <div class="tutorial-imagem">
-
-        <img
-          src="{% static 'AppStoreLink/images/tutorial 3.png' %}"
-          alt="Tutorial 3 - Informações da loja"
-        >
-
-        <div class="tutorial-sem-print">
-          Adicione o print: tutorial 3.png
-        </div>
-
-      </div>
-
-    </section>
-    <!-- #endregion -->
-
-
-    <!-- #region tutorial 4 -->
-    <section class="tutorial-passo tutorial-invertido">
-
-      <div class="tutorial-texto">
-
-        <span class="tutorial-numero">
-          04
-        </span>
-
-        <div>
-
-          <h2>
-            Consulte os produtos
-          </h2>
-
-          <p>
-            Dentro da página da loja, clique em
-            Produtos para visualizar os itens cadastrados.
-          </p>
-
-          <p>
-            Cada produto pode apresentar nome, preço,
-            descrição e imagem.
-          </p>
-
-        </div>
-
-      </div>
-
-      <div class="tutorial-imagem">
-
-        <img
-          src="{% static 'AppStoreLink/images/tutorial 4.png' %}"
-          alt="Tutorial 4 - Produtos da loja"
-        >
-
-        <div class="tutorial-sem-print">
-          Adicione o print: tutorial 4.png
-        </div>
-
-      </div>
-
-    </section>
-    <!-- #endregion -->
-
-
-    <!-- #region tutorial 5 -->
-    <section class="tutorial-passo">
-
-      <div class="tutorial-texto">
-
-        <span class="tutorial-numero">
-          05
-        </span>
-
-        <div>
-
-          <h2>
-            Consulte os serviços
-          </h2>
-
-          <p>
-            Clique em Serviços para visualizar os
-            serviços disponíveis no estabelecimento.
-          </p>
-
-          <p>
-            Cada serviço apresenta suas principais
-            informações, como nome, preço e descrição.
-          </p>
-
-        </div>
-
-      </div>
-
-      <div class="tutorial-imagem">
-
-        <img
-          src="{% static 'AppStoreLink/images/tutorial 5.png' %}"
-          alt="Tutorial 5 - Serviços da loja"
-        >
-
-        <div class="tutorial-sem-print">
-          Adicione o print: tutorial 5.png
-        </div>
-
-      </div>
-
-    </section>
-    <!-- #endregion -->
-
-
-    <!-- #region tutorial 6 -->
-    <section class="tutorial-passo tutorial-invertido">
-
-      <div class="tutorial-texto">
-
-        <span class="tutorial-numero">
-          06
-        </span>
-
-        <div>
-
-          <h2>
-            Favorite suas lojas
-          </h2>
-
-          <p>
-            Utilize o botão de coração para adicionar
-            uma loja aos seus favoritos.
-          </p>
-
-          <p>
-            Depois, acesse Minha conta para consultar
-            suas lojas favoritas.
-          </p>
-
-        </div>
-
-      </div>
-
-      <div class="tutorial-imagem">
-
-        <img
-          src="{% static 'AppStoreLink/images/tutorial 6.png' %}"
-          alt="Tutorial 6 - Favoritos"
-        >
-
-        <div class="tutorial-sem-print">
-          Adicione o print: tutorial 6.png
-        </div>
-
-      </div>
-
-    </section>
-    <!-- #endregion -->
-
-
-    <!-- #region tutorial 7 -->
-    <section class="tutorial-passo">
-
-      <div class="tutorial-texto">
-
-        <span class="tutorial-numero">
-          07
-        </span>
-
-        <div>
-
-          <h2>
-            Avalie sua experiência
-          </h2>
-
-          <p>
-            Na página da loja, escolha uma nota utilizando
-            as estrelas de avaliação.
-          </p>
-
-          <p>
-            Também é possível escrever um comentário
-            sobre sua experiência com o estabelecimento.
-          </p>
-
-        </div>
-
-      </div>
-
-      <div class="tutorial-imagem">
-
-        <img
-          src="{% static 'AppStoreLink/images/tutorial 7.png' %}"
-          alt="Tutorial 7 - Avaliação da loja"
-        >
-
-        <div class="tutorial-sem-print">
-          Adicione o print: tutorial 7.png
-        </div>
-
-      </div>
-
-    </section>
-    <!-- #endregion -->
-
-
-    <!-- #region tutorial 8 -->
-    <section class="tutorial-passo tutorial-invertido">
-
-      <div class="tutorial-texto">
-
-        <span class="tutorial-numero">
-          08
-        </span>
-
-        <div>
-
-          <h2>
-            Gerencie seu estabelecimento
-          </h2>
-
-          <p>
-            Caso possua uma loja cadastrada, acesse
-            Sua loja pela barra superior.
-          </p>
-
-          <p>
-            Nessa área você poderá visualizar e gerenciar
-            informações, produtos e serviços da loja.
-          </p>
-
-        </div>
-
-      </div>
-
-      <div class="tutorial-imagem">
-
-        <img
-          src="{% static 'AppStoreLink/images/tutorial 8.png' %}"
-          alt="Tutorial 8 - Gerenciamento da loja"
-        >
-
-        <div class="tutorial-sem-print">
-          Adicione o print: tutorial 8.png
-        </div>
-
-      </div>
-
-    </section>
-    <!-- #endregion -->
-
-
-    <!-- #region recursos extras -->
-    <section class="tutorial-extras">
-
-      <h2>
-        OUTROS RECURSOS
-      </h2>
-
-      <div class="tutorial-extras-grid">
-
-        <article class="tutorial-extra-card">
-
-          <span>
-            <span
-              class="sl-icon sl-moon"
-              aria-hidden="true"
-            ></span>
-          </span>
-
-          <h3>
-            Modo escuro
-          </h3>
-
-          <p>
-            Utilize o botão localizado na barra superior
-            para alternar entre o modo claro e escuro.
-          </p>
-
-        </article>
-
-
-        <article class="tutorial-extra-card">
-
-          <span>
-            <span
-              class="sl-icon sl-user"
-              aria-hidden="true"
-            ></span>
-          </span>
-
-          <h3>
-            Minha conta
-          </h3>
-
-          <p>
-            Acesse suas informações e suas lojas
-            favoritas através da opção Minha conta.
-          </p>
-
-        </article>
-
-
-        <article class="tutorial-extra-card">
-
-          <span>
-            <span
-              class="sl-icon sl-lifebuoy"
-              aria-hidden="true"
-            ></span>
-          </span>
-
-          <h3>
-            Suporte
-          </h3>
-
-          <p>
-            Caso tenha algum problema ou dúvida,
-            utilize a página de Suporte.
-          </p>
-
-          <a href="{% url 'suporte' %}">
-            ACESSAR SUPORTE
-          </a>
-
-        </article>
-
-      </div>
-
-    </section>
-    <!-- #endregion -->
-
-
-    <!-- #region final -->
-    <section class="tutorial-final">
-
-      <h2>
-        PRONTO PARA COMEÇAR?
-      </h2>
-
-      <p>
-        Agora você já conhece as principais funções
-        disponíveis no StoreLink.
-      </p>
-
-      <a
-        href="{% url 'index' %}"
-        class="tutorial-inicio-btn"
-      >
-        VOLTAR PARA O INÍCIO
+      <a class="cat-btn cat-moda {% if categoria == 'Moda' %}cat-active{% endif %}" href="{% url 'CatModa' %}">
+        <span class="sl-icon sl-cat-moda" aria-hidden="true"></span>
+        <span>Moda</span>
+        <span class="sl-icon sl-chevron-right cat-chevron" aria-hidden="true"></span>
       </a>
 
-    </section>
+      <a class="cat-btn cat-esportes {% if categoria == 'Esportes' %}cat-active{% endif %}" href="{% url 'CatEsportes' %}">
+        <span class="sl-icon sl-cat-esportes" aria-hidden="true"></span>
+        <span>Esportes</span>
+        <span class="sl-icon sl-chevron-right cat-chevron" aria-hidden="true"></span>
+      </a>
+
+      <a class="cat-btn cat-construcao {% if categoria == 'Construção' %}cat-active{% endif %}" href="{% url 'CatConstrucao' %}">
+        <span class="sl-icon sl-cat-construcao" aria-hidden="true"></span>
+        <span>Construção</span>
+        <span class="sl-icon sl-chevron-right cat-chevron" aria-hidden="true"></span>
+      </a>
+
+      <a class="cat-btn cat-saude {% if categoria == 'Saúde' %}cat-active{% endif %}" href="{% url 'CatSaude' %}">
+        <span class="sl-icon sl-cat-saude" aria-hidden="true"></span>
+        <span>Saúde</span>
+        <span class="sl-icon sl-chevron-right cat-chevron" aria-hidden="true"></span>
+      </a>
+
+      <a class="cat-btn cat-pets {% if categoria == 'Pets' %}cat-active{% endif %}" href="{% url 'CatPets' %}">
+        <span class="sl-icon sl-cat-pets" aria-hidden="true"></span>
+        <span>Pets</span>
+        <span class="sl-icon sl-chevron-right cat-chevron" aria-hidden="true"></span>
+      </a>
+
+      <a class="cat-btn cat-ambiente {% if categoria == 'Ambiente' %}cat-active{% endif %}" href="{% url 'CatAmbiente' %}">
+        <span class="sl-icon sl-cat-ambiente" aria-hidden="true"></span>
+        <span>Ambiente</span>
+        <span class="sl-icon sl-chevron-right cat-chevron" aria-hidden="true"></span>
+      </a>
+
+      <a class="cat-btn cat-tecnologia {% if categoria == 'Tecnologia' %}cat-active{% endif %}" href="{% url 'CatTecnologia' %}">
+        <span class="sl-icon sl-cat-tecnologia" aria-hidden="true"></span>
+        <span>Tecnologia</span>
+        <span class="sl-icon sl-chevron-right cat-chevron" aria-hidden="true"></span>
+      </a>
+
+      <a class="cat-btn cat-beleza {% if categoria == 'Beleza' %}cat-active{% endif %}" href="{% url 'CatBeleza' %}">
+        <span class="sl-icon sl-cat-beleza" aria-hidden="true"></span>
+        <span>Beleza</span>
+        <span class="sl-icon sl-chevron-right cat-chevron" aria-hidden="true"></span>
+      </a>
+
+      <a class="cat-btn cat-outros {% if categoria == 'Outros' %}cat-active{% endif %}" href="{% url 'CatOutros' %}">
+        <span class="sl-icon sl-cat-outros" aria-hidden="true"></span>
+        <span>Outros</span>
+        <span class="sl-icon sl-chevron-right cat-chevron" aria-hidden="true"></span>
+      </a>
+    </aside>
     <!-- #endregion -->
 
-  </main>
-  <!-- #endregion -->
+    <!-- #region página -->
+    <main class="tutorial-page">
 
+      <!-- #region apresentação -->
+      <section class="tutorial-apresentacao">
+        <span class="tutorial-tag">GUIA STORELINK</span>
+        <h1>COMO NAVEGAR?</h1>
+        <p>
+          Aprenda de forma rápida e direta como utilizar todas as principais funções do StoreLink.
+        </p>
+        <a class="tutorial-comecar" href="#passo-1">
+          COMEÇAR TUTORIAL
+          <span class="sl-icon sl-arrow-down" aria-hidden="true"></span>
+        </a>
+      </section>
+      <!-- #endregion -->
+
+      <!-- #region passos em texto -->
+      <section class="tutorial-passos-grid" aria-label="Passo a passo de navegação">
+
+        <article class="tutorial-passo" id="passo-1">
+          <div class="tutorial-passo-topo">
+            <span class="tutorial-numero">01</span>
+            <span class="tutorial-passo-icone" aria-hidden="true">
+              <span class="sl-icon sl-search"></span>
+            </span>
+          </div>
+          <h2>Pesquise no StoreLink</h2>
+          <p>
+            Na página inicial você encontra a barra de pesquisa principal do StoreLink logo abaixo do banner.
+          </p>
+          <p>
+            Digite o nome de uma loja, produto ou serviço e clique em <strong>Buscar</strong> para encontrar rapidamente o que precisa.
+          </p>
+        </article>
+
+        <article class="tutorial-passo" id="passo-2">
+          <div class="tutorial-passo-topo">
+            <span class="tutorial-numero">02</span>
+            <span class="tutorial-passo-icone" aria-hidden="true">
+              <span class="sl-icon sl-cat-outros"></span>
+            </span>
+          </div>
+          <h2>Navegue pelas categorias</h2>
+          <p>
+            Utilize o menu lateral de categorias à esquerda (ou o botão <strong>Categorias</strong> no celular) para filtrar os estabelecimentos por segmento.
+          </p>
+          <p>
+            Cada categoria possui uma cor e ícone próprios para facilitar a identificação do tipo de loja que você procura.
+          </p>
+        </article>
+
+        <article class="tutorial-passo" id="passo-3">
+          <div class="tutorial-passo-topo">
+            <span class="tutorial-numero">03</span>
+            <span class="tutorial-passo-icone" aria-hidden="true">
+              <span class="sl-icon sl-store"></span>
+            </span>
+          </div>
+          <h2>Conheça o estabelecimento</h2>
+          <p>
+            Ao clicar em qualquer loja, o StoreLink exibe a página completa do estabelecimento com foto, endereço, telefone, e-mail, CNPJ e classificação.
+          </p>
+          <p>
+            Caso a loja possua loja virtual cadastrada, você também pode acessá-la diretamente pelo link disponível.
+          </p>
+        </article>
+
+        <article class="tutorial-passo" id="passo-4">
+          <div class="tutorial-passo-topo">
+            <span class="tutorial-numero">04</span>
+            <span class="tutorial-passo-icone" aria-hidden="true">
+              <span class="sl-icon sl-check"></span>
+            </span>
+          </div>
+          <h2>Consulte os produtos</h2>
+          <p>
+            Dentro da página da loja, clique em <strong>Produtos</strong> para visualizar todo o catálogo cadastrado pelo estabelecimento.
+          </p>
+          <p>
+            Cada item apresenta nome, preço, descrição detalhada e foto para ajudar na sua escolha.
+          </p>
+        </article>
+
+        <article class="tutorial-passo" id="passo-5">
+          <div class="tutorial-passo-topo">
+            <span class="tutorial-numero">05</span>
+            <span class="tutorial-passo-icone" aria-hidden="true">
+              <span class="sl-icon sl-dollar"></span>
+            </span>
+          </div>
+          <h2>Consulte os serviços</h2>
+          <p>
+            Clique em <strong>Serviços</strong> na página da loja para conferir os serviços oferecidos pelo estabelecimento.
+          </p>
+          <p>
+            Você visualiza nome, valor, descrição e imagem de cada serviço disponível.
+          </p>
+        </article>
+
+        <article class="tutorial-passo" id="passo-6">
+          <div class="tutorial-passo-topo">
+            <span class="tutorial-numero">06</span>
+            <span class="tutorial-passo-icone" aria-hidden="true">
+              <span class="sl-icon sl-heart-fill"></span>
+            </span>
+          </div>
+          <h2>Favorite suas lojas</h2>
+          <p>
+            Clique no ícone de coração nos cards ou na página do estabelecimento para salvar a loja na sua lista de favoritos.
+          </p>
+          <p>
+            Suas lojas favoritas ficam disponíveis em destaque na página inicial e também dentro de <strong>Minha conta</strong>.
+          </p>
+        </article>
+
+        <article class="tutorial-passo" id="passo-7">
+          <div class="tutorial-passo-topo">
+            <span class="tutorial-numero">07</span>
+            <span class="tutorial-passo-icone" aria-hidden="true">
+              <span class="sl-icon sl-star-fill"></span>
+            </span>
+          </div>
+          <h2>Avalie sua experiência</h2>
+          <p>
+            Na página da loja, escolha uma nota de 1 a 5 estrelas e escreva um comentário contando como foi sua experiência.
+          </p>
+          <p>
+            Você pode editar ou excluir seus próprios comentários a qualquer momento.
+          </p>
+        </article>
+
+        <article class="tutorial-passo" id="passo-8">
+          <div class="tutorial-passo-topo">
+            <span class="tutorial-numero">08</span>
+            <span class="tutorial-passo-icone" aria-hidden="true">
+              <span class="sl-icon sl-pencil"></span>
+            </span>
+          </div>
+          <h2>Gerencie seu estabelecimento</h2>
+          <p>
+            Se você possui uma loja, acesse <strong>Sua loja</strong> pela barra superior para cadastrar ou editar os dados do estabelecimento.
+          </p>
+          <p>
+            A partir dessa área você também consegue adicionar, editar e excluir produtos, serviços e fotos da sua loja.
+          </p>
+        </article>
+
+      </section>
+      <!-- #endregion -->
+
+      <!-- #region recursos extras -->
+      <section class="tutorial-extras">
+        <h2>OUTROS RECURSOS</h2>
+
+        <div class="tutorial-extras-grid">
+          <article class="tutorial-extra-card">
+            <span><span class="sl-icon sl-moon" aria-hidden="true"></span></span>
+            <h3>Modo escuro</h3>
+            <p>
+              Utilize o botão na barra superior para alternar entre o modo claro e o modo escuro. Sua preferência fica salva automaticamente.
+            </p>
+          </article>
+
+          <article class="tutorial-extra-card">
+            <span><span class="sl-icon sl-user" aria-hidden="true"></span></span>
+            <h3>Minha conta</h3>
+            <p>
+              Atualize seu nome, foto de perfil e consulte todas as suas lojas favoritas em um só lugar.
+            </p>
+          </article>
+
+          <article class="tutorial-extra-card">
+            <span><span class="sl-icon sl-lifebuoy" aria-hidden="true"></span></span>
+            <h3>Suporte</h3>
+            <p>
+              Encontrou algum problema ou ficou com dúvidas? Fale com nossa equipe pela página de Suporte.
+            </p>
+            <a href="{% url 'suporte' %}">ACESSAR SUPORTE</a>
+          </article>
+        </div>
+      </section>
+      <!-- #endregion -->
+
+      <!-- #region final -->
+      <section class="tutorial-final">
+        <h2>PRONTO PARA COMEÇAR?</h2>
+        <p>
+          Agora você já conhece todas as principais funções disponíveis no StoreLink.
+        </p>
+        <a href="{% url 'index' %}" class="tutorial-inicio-btn">
+          VOLTAR PARA O INÍCIO
+        </a>
+      </section>
+      <!-- #endregion -->
+
+    </main>
+    <!-- #endregion -->
+
+  </div>
 
   <!-- JS geral do projeto -->
-  <script src="{% static 'AppStoreLink/scripts/index.js' %}"></script>
+  <script src="{% static 'AppStoreLink/scripts/index.js' %}?v=5"></script>
 
 </body>
-
 </html>

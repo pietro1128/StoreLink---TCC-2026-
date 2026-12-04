@@ -1,0 +1,645 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>StoreLink</title>
+
+  <link rel="icon" type="image/png" href="{% static 'AppStoreLink/images/icon-dark.png' %}">
+  <link rel="stylesheet" href="{% static 'AppStoreLink/styles/perfil-loja.css' %}">
+  <link rel="stylesheet" href="{% static 'AppStoreLink/styles/mensagens.css' %}">
+  <link rel="stylesheet" href="{% static 'AppStoreLink/styles/icons.css' %}">
+</head>
+
+<script>
+  document.querySelectorAll('.produto-card-salvo .produto-imagem-input').forEach(function (input) {
+    input.addEventListener('change', function () {
+      if (input.files.length) input.form.submit();
+    });
+  });
+</script>
+
+<body>
+
+  <!-- #region mensagens -->
+  <!-- Mostra os avisos de erro ou sucesso que vierem do Django -->
+  {% if messages %}
+    <div class="messages-container">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+  <!-- #endregion -->
+
+
+  <!-- #region navbar -->
+  <!-- Barra de navegação do topo -->
+  <div class="topbar">
+
+    <div class="logo-icon">
+      <img
+        src="{% static 'AppStoreLink/images/icon-dark.png' %}"
+        alt="StoreLink"
+      >
+    </div>
+
+    <a class="nav-btn" href="{% url 'index' %}">
+      Início
+    </a>
+
+    <a class="nav-btn active" href="{% url 'perfil-loja' %}">
+      Sua loja
+    </a>
+
+    <a class="nav-btn" href="{% url 'suporte' %}">
+      Suporte
+    </a>
+
+    <a class="nav-btn" href="{% url 'tutorial' %}">
+      Como navegar?
+    </a>
+
+    {% if usuario_logado %}
+      <button
+        type="button"
+        class="nav-account-btn"
+        data-url="{% url 'perfil-consumidor' %}"
+      >
+        <span class="sl-icon sl-user" aria-hidden="true"></span>
+        Minha conta
+      </button>
+    {% else %}
+      <button
+        type="button"
+        class="nav-account-btn"
+        data-url="{% url 'cadastro' %}"
+      >
+        Criar conta ou Entrar
+      </button>
+    {% endif %}
+
+    <button
+      type="button"
+      class="theme-toggle"
+    >
+      <span class="sl-icon sl-moon" aria-hidden="true"></span>
+      <span class="theme-label">Modo escuro</span>
+    </button>
+
+  </div>
+  <!-- #endregion -->
+
+
+  <!-- #region sidebar -->
+  <!-- Menu lateral com as categorias -->
+  <div class="sidebar-trigger"></div>
+
+  <div class="sidebar">
+
+    <a class="cat-btn cat-alimentos" href="{% url 'CatAlimentos' %}">
+      Alimentos
+    </a>
+
+    <a class="cat-btn cat-moda" href="{% url 'CatModa' %}">
+      Moda
+    </a>
+
+    <a class="cat-btn cat-esportes" href="{% url 'CatEsportes' %}">
+      Esportes
+    </a>
+
+    <a class="cat-btn cat-construcao" href="{% url 'CatConstrucao' %}">
+      Construção
+    </a>
+
+    <a class="cat-btn cat-saude" href="{% url 'CatSaude' %}">
+      Saúde
+    </a>
+
+    <a class="cat-btn cat-pets" href="{% url 'CatPets' %}">
+      Pets
+    </a>
+
+    <a class="cat-btn cat-ambiente" href="{% url 'CatAmbiente' %}">
+      Ambiente
+    </a>
+
+    <a class="cat-btn cat-tecnologia" href="{% url 'CatTecnologia' %}">
+      Tecnologia
+    </a>
+
+    <a class="cat-btn cat-beleza" href="{% url 'CatBeleza' %}">
+      Beleza
+    </a>
+
+    <a class="cat-btn cat-outros" href="{% url 'CatOutros' %}">
+      Outros
+    </a>
+
+  </div>
+  <!-- #endregion -->
+
+
+  {% if usuario_logado %}
+
+    <!-- #region perfil -->
+    <!-- Área principal de edição da loja -->
+    <div class="page-perfil">
+
+      <div class="perfil-wrapper">
+
+        <!-- #region responsável -->
+        <!-- Dados do responsável ficam aqui só para visualização -->
+        <div class="perfil-left">
+
+          <div class="perfil-badge">
+            Estabelecimento
+          </div>
+
+          <div class="perfil-avatar-wrap">
+
+            <div
+              class="perfil-avatar {% if usuario_logado.foto %}tem-imagem{% endif %}"
+            >
+
+              <svg
+                id="avatar-padrao"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z"
+                ></path>
+              </svg>
+
+              <img
+                id="preview-responsavel"
+                class="perfil-avatar-image"
+                alt="Foto do responsável"
+                {% if usuario_logado.foto %}
+                  src="{{ usuario_logado.foto.url }}"
+                {% endif %}
+              >
+
+            </div>
+
+          </div>
+
+          <div class="perfil-field-left">
+            <label>
+              Nome do responsável
+            </label>
+
+            <input
+              type="text"
+              value="{{ usuario_logado.nome }}"
+              readonly
+            >
+          </div>
+
+          <div class="perfil-field-left">
+            <label>
+              Sobrenome
+            </label>
+
+            <input
+              type="text"
+              value="{{ usuario_logado.sobrenome }}"
+              readonly
+            >
+          </div>
+
+          <!-- Sai da conta atual -->
+          <form
+            class="u-contents"
+            method="POST"
+            action="{% url 'logout' %}"
+          >
+            {% csrf_token %}
+
+            <button
+              type="submit"
+              class="produto-logout"
+            >
+              Fazer Logout
+
+              <span>
+                <span
+                  class="sl-icon sl-logout"
+                  aria-hidden="true"
+                ></span>
+              </span>
+            </button>
+          </form>
+
+        </div>
+        <!-- #endregion -->
+
+
+        <!-- #region dados da loja -->
+        <!-- Card onde o usuário altera as informações do estabelecimento -->
+        <div class="perfil-card">
+
+          <div class="perfil-card-left">
+
+            <!-- Foto principal da loja -->
+            {% if loja %}
+
+              <div
+                class="perfil-cover {% if loja.foto_estabelecimento %}tem-imagem{% endif %}"
+              >
+
+                <img
+                  id="preview-estabelecimento"
+                  class="perfil-cover-image"
+                  alt="Imagem do estabelecimento"
+                  {% if loja.foto_estabelecimento %}
+                    src="{{ loja.foto_estabelecimento.url }}"
+                  {% endif %}
+                >
+
+                <form
+                  method="POST"
+                  action="{% url 'loja-foto-atualizar' loja.id_loja %}"
+                  enctype="multipart/form-data"
+                  class="perfil-foto-form"
+                >
+                  {% csrf_token %}
+
+                  <input
+                    type="file"
+                    id="foto-estabelecimento"
+                    name="foto_estabelecimento"
+                    class="loja-foto-input-auto"
+                    accept="image/jpeg,image/png,image/webp"
+                    hidden
+                  >
+
+                  <div class="perfil-foto-acoes">
+
+                    <label
+                      class="perfil-foto-btn"
+                      for="foto-estabelecimento"
+                      title="{% if loja.foto_estabelecimento %}Trocar imagem{% else %}Adicionar imagem{% endif %}"
+                      aria-label="{% if loja.foto_estabelecimento %}Trocar imagem{% else %}Adicionar imagem{% endif %}"
+                    >
+                      <span
+                        class="sl-icon {% if loja.foto_estabelecimento %}sl-camera{% else %}sl-camera-plus{% endif %}"
+                        aria-hidden="true"
+                      ></span>
+
+                      {% if loja.foto_estabelecimento %}
+                        Trocar imagem
+                      {% else %}
+                        Adicionar imagem
+                      {% endif %}
+                    </label>
+
+                    {% if loja.foto_estabelecimento %}
+                      <button
+                        type="submit"
+                        name="remover_foto"
+                        value="1"
+                        class="perfil-foto-btn perfil-foto-remover"
+                        data-confirm-click="Deseja remover a imagem desta loja?"
+                        title="Remover imagem"
+                        aria-label="Remover imagem"
+                      >
+                        <span
+                          class="sl-icon sl-trash"
+                          aria-hidden="true"
+                        ></span>
+                        Remover imagem
+                      </button>
+                    {% endif %}
+
+                  </div>
+
+                </form>
+
+              </div>
+
+            {% else %}
+
+              <label
+                class="perfil-cover"
+                for="foto-estabelecimento"
+              >
+
+                <input type="file" id="foto-estabelecimento" name="foto_estabelecimento" form="formLoja" accept="image/jpeg,image/png,image/webp" hidden>
+
+                
+                <img
+                  id="preview-estabelecimento"
+                  class="perfil-cover-image"
+                  alt="Imagem do estabelecimento"
+                >
+
+                <span id="texto-adicionar-imagem">
+                  <span
+                    class="sl-icon sl-camera-plus"
+                    aria-hidden="true"
+                  ></span>
+                  Adicionar imagem
+                </span>
+
+              </label>
+
+            {% endif %}
+
+
+            <!-- Atalhos para editar produtos e serviços -->
+            <div class="perfil-edit-label">
+              Editar fotos e informações dos produtos
+            </div>
+
+            <button
+              type="button"
+              class="perfil-action-btn"
+              data-url="{% url 'produtos-loja' %}"
+            >
+              PRODUTOS
+            </button>
+
+
+            <div class="perfil-edit-label">
+              Editar fotos e informações dos serviços
+            </div>
+
+            <button
+              type="button"
+              class="perfil-action-btn"
+              data-url="{% url 'servicos-loja' %}"
+            >
+              SERVIÇOS
+            </button>
+
+
+            <!-- Salva as alterações feitas na loja -->
+            <button
+              type="submit"
+              class="perfil-delete-btn"
+              form="formLoja"
+              
+            >
+              Salvar Loja
+            </button>
+
+
+            <!-- Excluir só aparece quando já existe uma loja -->
+            {% if loja %}
+              <form
+                method="POST"
+                action="{% url 'loja-excluir' loja.id_loja %}"
+                data-confirm="Excluir a loja {{ loja.nome_loja|escape }}? Todos os produtos e serviços dela também serão apagados. Essa ação não pode ser desfeita."
+              >
+                {% csrf_token %}
+
+                <button
+                  type="submit"
+                  class="perfil-delete-btn"
+                >
+                  Excluir loja
+                </button>
+              </form>
+            {% endif %}
+
+          </div>
+
+
+          <!-- #region formulário -->
+          <!-- Informações que realmente são enviadas para o backend -->
+          <div class="perfil-card-middle">
+
+            <form
+              method="POST"
+              id="formLoja"
+              enctype="multipart/form-data"
+            >
+              {% csrf_token %}
+
+              <input
+                type="hidden"
+                name="form_loja"
+                value="1"
+              >
+
+              <!-- O JS atualiza esse campo quando a categoria muda -->
+              <input
+                type="hidden"
+                name="categoria"
+                id="categoria-input"
+                value="{{ loja.id_categoria.tipo_categoria|default:'Alimentos' }}"
+              >
+
+
+              <h3>
+                Nome
+              </h3>
+
+              <div class="perfil-field">
+                <label>
+                  Nome do Estabelecimento
+                </label>
+
+                <input
+                  name="nome_loja"
+                  type="text"
+                  value="{{ loja.nome_loja }}"
+                >
+              </div>
+
+
+              <h3>
+                Localização
+              </h3>
+
+              <div class="perfil-field">
+                <label>
+                  Rua
+                </label>
+
+                <input
+                  name="rua"
+                  type="text"
+                  value="{{ loja.id_endereco.rua }}"
+                >
+              </div>
+
+
+              <div class="perfil-row">
+
+                <div class="perfil-field">
+                  <label>
+                    Número
+                  </label>
+
+                  <input
+                    name="numero"
+                    type="text"
+                    value="{{ loja.id_endereco.numero_estabelecimento }}"
+                  >
+                </div>
+
+
+                <div class="perfil-field">
+                  <label>
+                    CEP
+                  </label>
+
+                  <input
+                    name="cep"
+                    type="text"
+                    value="{{ loja.id_endereco.cep }}"
+                  >
+                </div>
+
+              </div>
+
+
+              <h3>
+                Informações
+              </h3>
+
+              <div class="perfil-field">
+                <label>
+                  E-mail
+                </label>
+
+                <input
+                  name="email_loja"
+                  type="text"
+                  value="{{ loja.email_loja }}"
+                >
+              </div>
+
+
+              <div class="perfil-field">
+                <label>
+                  Telefone
+                </label>
+
+                <div class="perfil-phone">
+
+                  <span>
+                    (+55)
+                  </span>
+
+                  <input
+                    name="telefone_loja"
+                    type="text"
+                    value="{{ loja.telefone_loja }}"
+                  >
+
+                </div>
+              </div>
+
+
+              <div class="perfil-field">
+                <label>
+                  CNPJ
+                </label>
+
+                <input
+                  name="cnpj"
+                  type="text"
+                  value="{{ loja.cnpj }}"
+                >
+              </div>
+
+
+              <div class="perfil-field">
+                <label>
+                  Link de Loja virtual (Opcional)
+                </label>
+
+                <input
+                  name="link_loja"
+                  type="text"
+                  value="{{ loja.link|default_if_none:'' }}"
+                >
+              </div>
+
+            </form>
+
+
+            <!-- Escolha da categoria da loja -->
+            <div class="perfil-card-right">
+
+              <div class="perfil-classif-wrap">
+
+                <label>
+                  Classificação da Loja
+                </label>
+
+                <button
+                  type="button"
+                  class="perfil-classif-btn"
+                  id="classifBtn"
+                >
+
+                  <span id="classifName">
+                    {{ loja.id_categoria.tipo_categoria|default:'Alimentos' }}
+                  </span>
+
+                  <span
+                    class="sl-icon sl-chevron-down"
+                    aria-hidden="true"
+                  ></span>
+
+                </button>
+
+                <!-- As opções são montadas pelo index.js -->
+                <div
+                  class="perfil-classif-dropdown"
+                  id="classifDropdown"
+                ></div>
+
+              </div>
+
+            </div>
+
+          </div>
+          <!-- #endregion -->
+
+        </div>
+        <!-- #endregion -->
+
+      </div>
+
+    </div>
+    <!-- #endregion -->
+
+
+  {% else %}
+
+    <!-- Aparece caso o usuário ainda não esteja logado -->
+    <div class="acesso-loja">
+
+      <h1>
+        Para criar sua loja você precisa fazer login ou cadastrar-se.
+      </h1>
+
+      <p>
+        Cadastre-se ou realize login para poder criar e administrar sua loja.
+      </p>
+
+      <a href="{% url 'cadastro' %}">
+        Cadastre-se ou realize login aqui
+      </a>
+
+    </div>
+
+  {% endif %}
+
+
+  <!-- JS geral do projeto -->
+  <script src="{% static 'AppStoreLink/scripts/index.js' %}"></script>
+
+</body>
+</html>

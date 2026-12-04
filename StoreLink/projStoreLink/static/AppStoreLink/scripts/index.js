@@ -1,1051 +1,916 @@
-//#region NAVBAR
+//#region TEMA
+// Cuida do modo claro/escuro em todas as páginas com persistência em localStorage.
+function atualizarBotaoTema(botao) {
+  const botoes = botao ? [botao] : Array.from(document.querySelectorAll('.theme-toggle'));
+  if (!botoes.length) return;
+  const escuro = document.body.classList.contains('dark');
+  botoes.forEach(item => {
+    item.innerHTML = escuro
+      ? '<span class="sl-icon sl-sun" aria-hidden="true"></span><span class="theme-label">Modo claro</span>'
+      : '<span class="sl-icon sl-moon" aria-hidden="true"></span><span class="theme-label">Modo escuro</span>';
+    item.setAttribute('aria-pressed', escuro ? 'true' : 'false');
+    item.setAttribute('title', escuro ? 'Ativar modo claro' : 'Ativar modo escuro');
+  });
+}
 
-function setActiveNav(btn) {
+function aplicarTema(escuro) {
+  document.documentElement.classList.toggle('dark', escuro);
+  if (document.body) {
+    document.body.classList.toggle('dark', escuro);
+  }
+}
 
-    if (!btn || !btn.classList) {
+function toggleTheme(botao) {
+  const escuro = !document.body.classList.contains('dark');
+  aplicarTema(escuro);
+  localStorage.setItem('theme', escuro ? 'dark' : 'light');
+  atualizarBotaoTema();
+}
+
+function iniciarTema() {
+  const salvo = localStorage.getItem('theme');
+  const escuro = salvo === 'dark';
+  aplicarTema(escuro);
+  atualizarBotaoTema();
+}
+
+// Aplica imediatamente o tema salvo para evitar flash claro ao navegar.
+(function () {
+  try {
+    if (localStorage.getItem('theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+  } catch (_) {}
+})();
+//#endregion
+
+//#region MENU RESPONSIVO E SIDEBAR MOBILE
+function fecharMenusMobile() {
+  document.querySelector('.sidebar')?.classList.remove('open');
+  document.querySelector('.sidebar-backdrop')?.classList.remove('open');
+  document.querySelector('.topbar')?.classList.remove('menu-open');
+}
+
+function iniciarMenuResponsivo() {
+  const topbar = document.querySelector('.topbar');
+  const sidebar = document.querySelector('.sidebar');
+
+  // Garante backdrop para a sidebar em telas menores
+  let backdrop = document.querySelector('.sidebar-backdrop');
+  if (sidebar && !backdrop) {
+    backdrop = document.createElement('div');
+    backdrop.className = 'sidebar-backdrop';
+    document.body.appendChild(backdrop);
+  }
+
+  backdrop?.addEventListener('click', fecharMenusMobile);
+
+  document.addEventListener('keydown', evento => {
+    if (evento.key === 'Escape') fecharMenusMobile();
+  });
+
+  if (topbar) {
+    topbar.addEventListener('click', evento => {
+      const alvo = evento.target;
+      if (!(alvo instanceof Element)) return;
+
+      if (alvo.closest('.mobile-menu-btn')) {
+        topbar.classList.toggle('menu-open');
         return;
+      }
+
+      if (alvo.closest('.mobile-cat-btn') && sidebar) {
+        const abrir = !sidebar.classList.contains('open');
+        sidebar.classList.toggle('open', abrir);
+        backdrop?.classList.toggle('open', abrir);
+      }
+    });
+  }
+
+  sidebar?.addEventListener('click', evento => {
+    const alvo = evento.target;
+    if (!(alvo instanceof Element)) return;
+    if (alvo.closest('.sidebar-close-btn') || alvo.closest('.cat-btn')) {
+      fecharMenusMobile();
     }
-
-    document
-        .querySelectorAll('.nav-btn')
-        .forEach(function (botao) {
-
-            botao.classList.remove('active');
-
-        });
-
-    btn.classList.add('active');
+  });
 }
-
 //#endregion
 
-
-
-//#region MODO ESCURO
-
-function toggleTheme(btn) {
-
-    document.body.classList.toggle('dark');
-
-    const modoEscuro =
-        document.body.classList.contains('dark');
-
-    localStorage.setItem(
-        'theme',
-        modoEscuro ? 'dark' : 'light'
-    );
-
-    if (btn) {
-
-        btn.textContent =
-            modoEscuro
-                ? '☀️ Modo claro'
-                : '🌙 Modo escuro';
-
-    }
+//#region NAVEGAÇÃO
+// Centraliza os botões que navegam usando data-url.
+function setActiveNav(botao) {
+  if (!botao) return;
+  document.querySelectorAll('.nav-btn').forEach(item => item.classList.remove('active'));
+  botao.classList.add('active');
 }
 
+function navegar(elemento) {
+  if (elemento?.dataset.url) window.location.href = elemento.dataset.url;
+}
 //#endregion
 
+//#region IMAGENS
+// Faz o preview das imagens selecionadas sem repetir o mesmo código em cada tela.
+function prepararPreviewImagem(input, preview, area) {
+  if (!input || !preview || !area || input.dataset.previewPreparado) return;
+  input.dataset.previewPreparado = '1';
 
+  if (preview.getAttribute('src')) area.classList.add('tem-imagem');
+
+  area.querySelectorAll('[class*="botao-imagem"], [class*="trocar-imagem"]').forEach(botao => {
+    botao.addEventListener('click', () => input.click());
+  });
+
+  input.addEventListener('change', function () {
+    const arquivo = this.files?.[0];
+    if (!arquivo) return;
+
+    if (!arquivo.type.startsWith('image/')) {
+      alert('Selecione um arquivo de imagem.');
+      this.value = '';
+      return;
+    }
+
+    const url = URL.createObjectURL(arquivo);
+    preview.src = url;
+    area.classList.add('tem-imagem');
+    preview.onload = () => URL.revokeObjectURL(url);
+  });
+}
+
+function iniciarImagens() {
+  document.querySelectorAll('.produto-imagem').forEach(area => {
+    prepararPreviewImagem(area.querySelector('.produto-imagem-input'), area.querySelector('.produto-preview'), area);
+  });
+
+  document.querySelectorAll('.servico-imagem').forEach(area => {
+    prepararPreviewImagem(area.querySelector('.servico-imagem-input'), area.querySelector('.servico-preview'), area);
+  });
+
+  prepararPreviewImagem(
+    document.getElementById('foto-consumidor'),
+    document.getElementById('preview-consumidor'),
+    document.querySelector('.consumidor-avatar')
+  );
+
+  prepararPreviewImagem(
+    document.getElementById('foto-estabelecimento'),
+    document.getElementById('preview-estabelecimento'),
+    document.querySelector('.perfil-cover')
+  );
+}
+
+// Substitui os antigos onerror dos HTMLs.
+function tratarErroImagem(imagem) {
+  imagem.classList.add('imagem-falhou');
+  const fallback = imagem.nextElementSibling;
+  if (fallback?.matches('.info-sem-imagem, .tutorial-sem-print')) {
+    fallback.classList.add('imagem-fallback-visivel');
+  }
+}
+//#endregion
+
+//#region PERFIL DO CONSUMIDOR
+// Libera nome e sobrenome só quando o usuário clica em editar.
+function editarConsumidor(botao) {
+  const form = document.getElementById('formEditarConsumidor');
+  if (!form) return;
+
+  const editando = !form.classList.contains('editando');
+  form.classList.toggle('editando', editando);
+  form.querySelectorAll('input[name="nome"], input[name="sobrenome"]').forEach(campo => campo.readOnly = !editando);
+
+  const salvar = form.querySelector('.consumidor-salvar-alteracoes');
+  if (salvar) salvar.hidden = !editando;
+
+  if (editando) {
+    botao.innerHTML = '<span class="sl-icon sl-x" aria-hidden="true"></span> Cancelar edição';
+    form.querySelector('input[name="nome"]')?.focus();
+  } else {
+    botao.innerHTML = '<span class="sl-icon sl-pencil" aria-hidden="true"></span> Editar usuário';
+    form.reset();
+  }
+}
+//#endregion
+
+//#region PERFIL DA LOJA
+// Monta o dropdown de classificação usando as mesmas cores da sidebar.
+const classesCategorias = {
+  'Alimentos': 'cat-alimentos',
+  'Moda': 'cat-moda',
+  'Esportes': 'cat-esportes',
+  'Construção': 'cat-construcao',
+  'Saúde': 'cat-saude',
+  'Pets': 'cat-pets',
+  'Ambiente': 'cat-ambiente',
+  'Tecnologia': 'cat-tecnologia',
+  'Beleza': 'cat-beleza',
+  'Outros': 'cat-outros'
+};
+
+const classesClassificacao = {
+  'Alimentos': 'classificacao-alimentos',
+  'Moda': 'classificacao-moda',
+  'Esportes': 'classificacao-esportes',
+  'Construção': 'classificacao-construcao',
+  'Saúde': 'classificacao-saude',
+  'Pets': 'classificacao-pets',
+  'Ambiente': 'classificacao-ambiente',
+  'Tecnologia': 'classificacao-tecnologia',
+  'Beleza': 'classificacao-beleza',
+  'Outros': 'classificacao-outros'
+};
+
+function aplicarClassificacao(nome, valor = nome) {
+  const texto = document.getElementById('classifName');
+  const input = document.getElementById('categoria-input');
+  if (!texto || !input) return;
+
+  texto.textContent = nome;
+  input.value = valor;
+
+  Object.values(classesClassificacao).forEach(classe => document.body.classList.remove(classe));
+  document.body.classList.add(classesClassificacao[valor] || classesClassificacao.Outros);
+}
+
+function iniciarClassificacaoLoja() {
+  const botao = document.getElementById('classifBtn');
+  const dropdown = document.getElementById('classifDropdown');
+  const input = document.getElementById('categoria-input');
+  if (!botao || !dropdown || !input || dropdown.dataset.preparado) return;
+  dropdown.dataset.preparado = '1';
+
+  Object.keys(classesCategorias).forEach(nome => {
+    const opcao = document.createElement('button');
+    opcao.type = 'button';
+    opcao.className = `perfil-classif-option ${classesCategorias[nome]}`;
+    opcao.textContent = nome;
+    opcao.addEventListener('click', evento => {
+      evento.stopPropagation();
+
+      if (nome === 'Outros') {
+        const personalizado = prompt('Digite o nome da classificação da loja:');
+        if (personalizado?.trim()) aplicarClassificacao(personalizado.trim(), nome);
+      } else {
+        aplicarClassificacao(nome, nome);
+      }
+
+      dropdown.classList.remove('open');
+    });
+    dropdown.appendChild(opcao);
+  });
+
+  aplicarClassificacao(input.value.trim() || 'Alimentos', input.value.trim() || 'Alimentos');
+
+  botao.addEventListener('click', evento => {
+    evento.stopPropagation();
+    dropdown.classList.toggle('open');
+  });
+
+  document.addEventListener('click', () => dropdown.classList.remove('open'));
+}
+
+// Consulta o CEP e preenche a rua, igual ao código que antes ficava no HTML.
+function iniciarCep() {
+  const campoCep = document.querySelector('[name="cep"]');
+  if (!campoCep || campoCep.dataset.cepPreparado) return;
+  campoCep.dataset.cepPreparado = '1';
+
+  campoCep.addEventListener('blur', async () => {
+    const cep = campoCep.value.replace(/\D/g, '');
+    if (cep.length !== 8) return;
+
+    try {
+      const resposta = await fetch(`/api/cep/${cep}/`);
+      const dados = await resposta.json();
+
+      if (!resposta.ok) {
+        alert(dados.erro);
+        return;
+      }
+
+      const rua = document.querySelector('[name="rua"]');
+      if (rua && dados.rua) rua.value = dados.rua;
+
+      const proximo = document.querySelector(dados.rua ? '[name="numero"]' : '[name="rua"]');
+      proximo?.focus();
+    } catch (_) {
+      alert('Não foi possível consultar o CEP agora.');
+    }
+  });
+}
+//#endregion
 
 //#region PRODUTOS
+// A cor do card já vem do CSS da categoria da loja; aqui só cuidamos dos estados do formulário.
+function atualizarCategoriaProduto(select) {
+  const card = select?.closest('.produto-card-novo');
+  if (!card) return;
 
-function prepararProdutoCard(card) {
-
-    if (!card) {
-        return;
-    }
-
-
-    const areaImagem =
-        card.querySelector('.produto-imagem');
-
-
-    if (!areaImagem) {
-        return;
-    }
-
-
-    const input =
-        areaImagem.querySelector(
-            '.produto-imagem-input'
-        );
-
-
-    const preview =
-        areaImagem.querySelector(
-            '.produto-preview'
-        );
-
-
-    const botaoAdicionar =
-        areaImagem.querySelector(
-            '.produto-botao-imagem'
-        );
-
-
-    const botaoTrocar =
-        areaImagem.querySelector(
-            '.produto-trocar-imagem'
-        );
-
-
-    if (!input || !preview) {
-        return;
-    }
-
-
-    // Produto que já veio com imagem
-    if (
-        preview.classList.contains(
-            'produto-preview-existente'
-        )
-        ||
-        preview.getAttribute('src')
-    ) {
-
-        areaImagem.classList.add(
-            'tem-imagem'
-        );
-
-    }
-
-
-    // Abrir seletor de arquivo
-    if (botaoAdicionar) {
-
-        botaoAdicionar.onclick =
-            function () {
-
-                input.click();
-
-            };
-
-    }
-
-
-    if (botaoTrocar) {
-
-        botaoTrocar.onclick =
-            function () {
-
-                input.click();
-
-            };
-
-    }
-
-
-    // Preview
-    input.onchange =
-        function () {
-
-            const arquivo =
-                input.files[0];
-
-
-            if (!arquivo) {
-                return;
-            }
-
-
-            if (
-                !arquivo.type.startsWith('image/')
-            ) {
-
-                alert(
-                    'Selecione um arquivo de imagem.'
-                );
-
-                input.value = '';
-
-                return;
-            }
-
-
-            const urlImagem =
-                URL.createObjectURL(
-                    arquivo
-                );
-
-
-            preview.src =
-                urlImagem;
-
-
-            areaImagem.classList.add(
-                'tem-imagem'
-            );
-
-
-            preview.onload =
-                function () {
-
-                    URL.revokeObjectURL(
-                        urlImagem
-                    );
-
-                };
-
-        };
-
+  const categoria = select.options[select.selectedIndex]?.dataset.categoria || '';
+  const texto = card.querySelector('.produto-categoria-selecionada');
+  card.classList.toggle('tem-categoria', !!categoria);
+  if (texto) texto.textContent = categoria || 'Nenhuma categoria selecionada';
 }
-
-
-
-function criarProdutoCard() {
-
-    const card =
-        document.createElement('div');
-
-
-    card.className =
-        'produto-card';
-
-
-    card.innerHTML = `
-
-        <button
-            type="button"
-            class="produto-excluir-card"
-            onclick="excluirProdutoCard(this)"
-            title="Excluir produto"
-            aria-label="Excluir produto"
-        >
-            ✕
-        </button>
-
-
-        <div class="produto-imagem">
-
-            <input
-                class="produto-imagem-input"
-                type="file"
-                accept="image/*"
-                hidden
-            >
-
-
-            <button
-                type="button"
-                class="produto-botao-imagem"
-            >
-                📷 Adicionar imagem
-            </button>
-
-
-            <img
-                class="produto-preview"
-                alt="Imagem do produto"
-            >
-
-
-            <button
-                type="button"
-                class="produto-trocar-imagem"
-                title="Trocar imagem"
-                aria-label="Trocar imagem"
-            >
-                ✎
-            </button>
-
-        </div>
-
-
-        <div class="produto-card-conteudo">
-
-            <button
-                type="button"
-                class="produto-editar-info"
-                title="Editar informações"
-                aria-label="Editar informações"
-            >
-                ✎
-            </button>
-
-
-            <label>
-                Nome do produto:
-            </label>
-
-            <input
-                type="text"
-                placeholder="Nome do produto"
-            >
-
-
-            <label>
-                Preço do produto:
-            </label>
-
-            <input
-                type="text"
-                placeholder="R$ 00,00"
-            >
-
-
-            <label>
-                Descrição do produto:
-            </label>
-
-            <textarea
-                placeholder="Descrição do produto..."
-            ></textarea>
-
-        </div>
-
-    `;
-
-
-    return card;
-}
-
-
 
 function adicionarProduto() {
+  const novo = document.getElementById('produtoCardNovo');
+  const criar = document.getElementById('produtoCriarCard');
+  if (!novo || !criar) return;
 
-    const container =
-        document.getElementById(
-            'produtoCards'
-        )
-        ||
-        document.querySelector(
-            '.produto-cards-scroll'
-        );
-
-
-    if (!container) {
-
-        console.error(
-            'Não encontrei o container dos produtos.'
-        );
-
-        return;
-    }
-
-
-    const cardAdicionar =
-        document.getElementById(
-            'produtoCriarCard'
-        )
-        ||
-        container.querySelector(
-            '.produto-criar-card'
-        );
-
-
-    const novoCard =
-        criarProdutoCard();
-
-
-    if (cardAdicionar) {
-
-        container.insertBefore(
-            novoCard,
-            cardAdicionar
-        );
-
-    } else {
-
-        container.appendChild(
-            novoCard
-        );
-
-    }
-
-
-    prepararProdutoCard(
-        novoCard
-    );
-
-
-    const campoNome =
-        novoCard.querySelector(
-            '.produto-card-conteudo input'
-        );
-
-
-    if (campoNome) {
-
-        campoNome.focus();
-
-    }
-
-
-    novoCard.scrollIntoView({
-        behavior: 'smooth',
-        block: 'nearest',
-        inline: 'center'
-    });
-
+  novo.classList.add('aberto');
+  criar.classList.add('oculto');
+  novo.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  novo.querySelector('input[name="nome_produto"]')?.focus();
 }
 
+function cancelarNovoProduto() {
+  const novo = document.getElementById('produtoCardNovo');
+  const criar = document.getElementById('produtoCriarCard');
+  const form = document.getElementById('formNovoProduto');
+  if (!novo || !criar || !form) return;
 
+  form.reset();
+  const imagem = novo.querySelector('.produto-imagem');
+  const preview = imagem?.querySelector('.produto-preview');
+  imagem?.classList.remove('tem-imagem');
+  preview?.removeAttribute('src');
+  novo.classList.remove('tem-categoria', 'aberto');
 
-function excluirProdutoCard(botao) {
-
-    if (!botao) {
-        return;
-    }
-
-
-    const card =
-        botao.closest(
-            '.produto-card'
-        );
-
-
-    if (!card) {
-        return;
-    }
-
-
-    const confirmou =
-        confirm(
-            'Deseja realmente excluir este produto?'
-        );
-
-
-    if (!confirmou) {
-        return;
-    }
-
-
-    card.remove();
+  const categoria = novo.querySelector('.produto-categoria-selecionada');
+  if (categoria) categoria.textContent = 'Nenhuma categoria selecionada';
+  criar.classList.remove('oculto');
 }
 
+function editarProduto(botao) {
+  const card = botao?.closest('.produto-card-salvo');
+  if (!card) return;
+
+  const editando = !card.classList.contains('editando');
+  card.classList.toggle('editando', editando);
+  card.querySelectorAll('.produto-form-salvo input, .produto-form-salvo textarea').forEach(campo => campo.readOnly = !editando);
+
+  const salvar = card.querySelector('.produto-salvar-alteracoes');
+  if (salvar) salvar.hidden = !editando;
+  if (editando) card.querySelector('input[name="nome_produto"]')?.focus();
+}
 //#endregion
-
-
 
 //#region SERVIÇOS
+// Mesma lógica dos produtos, mas aplicada aos cards de serviço.
+function atualizarCategoriaServico(select) {
+  const card = select?.closest('.servico-card-novo');
+  if (!card) return;
 
-function prepararServicoCard(card) {
-
-    if (!card) {
-        return;
-    }
-
-
-    const areaImagem =
-        card.querySelector(
-            '.servico-imagem'
-        );
-
-
-    if (!areaImagem) {
-        return;
-    }
-
-
-    const input =
-        areaImagem.querySelector(
-            '.servico-imagem-input'
-        );
-
-
-    const preview =
-        areaImagem.querySelector(
-            '.servico-preview'
-        );
-
-
-    const botaoAdicionar =
-        areaImagem.querySelector(
-            '.servico-botao-imagem'
-        );
-
-
-    const botaoTrocar =
-        areaImagem.querySelector(
-            '.servico-trocar-imagem'
-        );
-
-
-    if (!input || !preview) {
-        return;
-    }
-
-
-    if (
-        preview.classList.contains(
-            'servico-preview-existente'
-        )
-        ||
-        preview.getAttribute('src')
-    ) {
-
-        areaImagem.classList.add(
-            'tem-imagem'
-        );
-
-    }
-
-
-    if (botaoAdicionar) {
-
-        botaoAdicionar.onclick =
-            function () {
-
-                input.click();
-
-            };
-
-    }
-
-
-    if (botaoTrocar) {
-
-        botaoTrocar.onclick =
-            function () {
-
-                input.click();
-
-            };
-
-    }
-
-
-    input.onchange =
-        function () {
-
-            const arquivo =
-                input.files[0];
-
-
-            if (!arquivo) {
-                return;
-            }
-
-
-            if (
-                !arquivo.type.startsWith('image/')
-            ) {
-
-                alert(
-                    'Selecione um arquivo de imagem.'
-                );
-
-                input.value = '';
-
-                return;
-            }
-
-
-            const urlImagem =
-                URL.createObjectURL(
-                    arquivo
-                );
-
-
-            preview.src =
-                urlImagem;
-
-
-            areaImagem.classList.add(
-                'tem-imagem'
-            );
-
-
-            preview.onload =
-                function () {
-
-                    URL.revokeObjectURL(
-                        urlImagem
-                    );
-
-                };
-
-        };
-
+  const categoria = select.options[select.selectedIndex]?.dataset.categoria || '';
+  const texto = card.querySelector('.servico-categoria-selecionada');
+  card.classList.toggle('tem-categoria', !!categoria);
+  if (texto) texto.textContent = categoria || 'Nenhuma categoria selecionada';
 }
-
-
-
-function criarServicoCard() {
-
-    const card =
-        document.createElement('div');
-
-
-    card.className =
-        'servico-card';
-
-
-    card.innerHTML = `
-
-        <button
-            type="button"
-            class="servico-excluir-card"
-            onclick="excluirServicoCard(this)"
-            title="Excluir serviço"
-            aria-label="Excluir serviço"
-        >
-            ✕
-        </button>
-
-
-        <div class="servico-imagem">
-
-            <input
-                class="servico-imagem-input"
-                type="file"
-                accept="image/*"
-                hidden
-            >
-
-
-            <button
-                type="button"
-                class="servico-botao-imagem"
-            >
-                📷 Adicionar imagem
-            </button>
-
-
-            <img
-                class="servico-preview"
-                alt="Imagem do serviço"
-            >
-
-
-            <button
-                type="button"
-                class="servico-trocar-imagem"
-                title="Trocar imagem"
-                aria-label="Trocar imagem"
-            >
-                ✎
-            </button>
-
-        </div>
-
-
-        <div class="servico-card-conteudo">
-
-            <button
-                type="button"
-                class="servico-editar-info"
-                title="Editar informações"
-                aria-label="Editar informações"
-            >
-                ✎
-            </button>
-
-
-            <label>
-                Nome do serviço:
-            </label>
-
-            <input
-                type="text"
-                placeholder="Nome do serviço"
-            >
-
-
-            <label>
-                Preço do serviço:
-            </label>
-
-            <input
-                type="text"
-                placeholder="R$ 00,00"
-            >
-
-
-            <label>
-                Descrição do serviço:
-            </label>
-
-            <textarea
-                placeholder="Descrição do serviço..."
-            ></textarea>
-
-        </div>
-
-    `;
-
-
-    return card;
-}
-
-
 
 function adicionarServico() {
+  const novo = document.getElementById('servicoCardNovo');
+  const criar = document.getElementById('servicoCriarCard');
+  if (!novo || !criar) return;
 
-    const container =
-        document.getElementById(
-            'servicoCards'
-        )
-        ||
-        document.querySelector(
-            '.servico-cards-scroll'
-        );
+  novo.classList.add('aberto');
+  criar.classList.add('oculto');
+  novo.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  novo.querySelector('input[name="nome_servico"]')?.focus();
+}
 
+function cancelarNovoServico() {
+  const novo = document.getElementById('servicoCardNovo');
+  const criar = document.getElementById('servicoCriarCard');
+  const form = document.getElementById('formNovoServico');
+  if (!novo || !criar || !form) return;
 
-    if (!container) {
+  form.reset();
+  const imagem = novo.querySelector('.servico-imagem');
+  const preview = imagem?.querySelector('.servico-preview');
+  imagem?.classList.remove('tem-imagem');
+  preview?.removeAttribute('src');
+  novo.classList.remove('tem-categoria', 'aberto');
 
-        console.error(
-            'Não encontrei o container dos serviços.'
-        );
+  const categoria = novo.querySelector('.servico-categoria-selecionada');
+  if (categoria) categoria.textContent = 'Nenhuma categoria selecionada';
+  criar.classList.remove('oculto');
+}
 
-        return;
-    }
+function editarServico(botao) {
+  const card = botao?.closest('.servico-card-salvo');
+  if (!card) return;
 
+  const editando = !card.classList.contains('editando');
+  card.classList.toggle('editando', editando);
+  card.querySelectorAll('.servico-form-salvo input, .servico-form-salvo textarea').forEach(campo => campo.readOnly = !editando);
 
-    const cardAdicionar =
-        document.getElementById(
-            'servicoCriarCard'
-        )
-        ||
-        container.querySelector(
-            '.servico-criar-card'
-        );
+  const salvar = card.querySelector('.servico-salvar-alteracoes');
+  if (salvar) salvar.hidden = !editando;
+  if (editando) card.querySelector('input[name="nome_servico"]')?.focus();
+}
+//#endregion
 
+//#region INFORMAÇÕES DA LOJA
+// Abre e fecha a edição dos comentários e dos dados da loja.
+function abrirEdicao(botao) {
+  botao?.closest('.info-comentario-card')?.classList.add('editando');
+}
 
-    const novoCard =
-        criarServicoCard();
+function fecharEdicao(botao) {
+  botao?.closest('.info-comentario-card')?.classList.remove('editando');
+}
 
+function abrirEdicaoLoja(botao) {
+  const card = botao?.closest('.info-loja-card');
+  if (!card) return;
 
-    if (cardAdicionar) {
+  const valor = (seletor, fallback = '') => card.querySelector(seletor)?.textContent.trim() ?? fallback;
+  const preencher = (seletor, dado) => {
+    const campo = card.querySelector(seletor);
+    if (campo) campo.value = dado;
+  };
 
-        container.insertBefore(
-            novoCard,
-            cardAdicionar
-        );
+  preencher('.js-editar-loja-nome', valor('.js-loja-nome'));
+  preencher('.js-editar-loja-rua', valor('.js-loja-rua'));
+  preencher('.js-editar-loja-numero', valor('.js-loja-numero'));
+  preencher('.js-editar-loja-cep', valor('.js-loja-cep'));
+  preencher('.js-editar-loja-email', valor('.js-loja-email'));
 
-    } else {
+  const telefone = valor('.js-loja-telefone');
+  preencher('.js-editar-loja-telefone', telefone === 'Não informado' ? '' : telefone);
+  preencher('.js-editar-loja-cnpj', valor('.js-loja-cnpj'));
 
-        container.appendChild(
-            novoCard
-        );
+  const linkElemento = card.querySelector('.js-loja-link');
+  const link = linkElemento ? (linkElemento.dataset.link || linkElemento.textContent.trim()) : '';
+  preencher('.js-editar-loja-link', link === 'Não possui' ? '' : link);
+  preencher('.js-editar-loja-categoria', valor('.js-loja-categoria'));
+  card.classList.add('editando');
+}
 
-    }
+function cancelarEdicaoLoja(botao) {
+  botao?.closest('.info-loja-card')?.classList.remove('editando');
+}
+//#endregion
 
+//#region INFORMAÇÕES DE PRODUTO E SERVIÇO
+// Preenche o formulário de edição com o que já está aparecendo no card.
+function abrirEdicaoItem(botao, tipo) {
+  const card = botao?.closest(`.info-${tipo}-card`);
+  if (!card) return;
 
-    prepararServicoCard(
-        novoCard
-    );
+  const nome = card.querySelector('.js-nome');
+  const preco = card.querySelector('.js-preco');
+  const descricao = card.querySelector('.js-descricao');
+  const inputNome = card.querySelector('.js-editar-nome');
+  const inputPreco = card.querySelector('.js-editar-preco');
+  const inputDescricao = card.querySelector('.js-editar-descricao');
+  if (!nome || !preco || !descricao || !inputNome || !inputPreco || !inputDescricao) return;
 
+  inputNome.value = nome.textContent.trim();
+  inputPreco.value = preco.textContent.replace('R$', '').trim();
+  const atual = descricao.textContent.trim();
+  inputDescricao.value = atual === 'Sem descrição.' ? '' : atual;
+  card.classList.add('editando');
+}
 
-    const campoNome =
-        novoCard.querySelector(
-            '.servico-card-conteudo input'
-        );
+function abrirEdicaoProduto(botao) {
+  abrirEdicaoItem(botao, 'produto');
+}
 
+function abrirEdicaoServico(botao) {
+  abrirEdicaoItem(botao, 'servico');
+}
 
-    if (campoNome) {
+function cancelarEdicaoProduto(botao) {
+  botao?.closest('.info-produto-card')?.classList.remove('editando');
+}
 
-        campoNome.focus();
+function cancelarEdicaoServico(botao) {
+  botao?.closest('.info-servico-card')?.classList.remove('editando');
+}
+//#endregion
 
-    }
+//#region FAVORITOS
+// Busca os favoritos do usuário e deixa cada coração no estado certo.
+function pegarIdLojaFavorito(form) {
+  const resultado = form?.getAttribute('action')?.match(/\/loja\/(\d+)\/favoritar\/?/);
+  return resultado?.[1] || null;
+}
 
+function atualizarCoracoesFavoritos(lojasFavoritas) {
+  document.querySelectorAll('form[action*="/favoritar/"]').forEach(form => {
+    const idLoja = pegarIdLojaFavorito(form);
+    const botao = form.querySelector('.loja-card-fav, .resultado-card-fav, .info-favoritar');
+    if (!idLoja || !botao) return;
 
-    novoCard.scrollIntoView({
-        behavior: 'smooth',
-        block: 'nearest',
-        inline: 'center'
+    const ativo = lojasFavoritas.includes(idLoja);
+    botao.innerHTML = ativo
+      ? '<span class="sl-icon sl-heart-fill" aria-hidden="true"></span>'
+      : '<span class="sl-icon sl-heart" aria-hidden="true"></span>';
+    botao.setAttribute('aria-label', ativo ? 'Remover dos favoritos' : 'Favoritar loja');
+    botao.setAttribute('title', ativo ? 'Remover dos favoritos' : 'Favoritar loja');
+  });
+}
+
+async function carregarFavoritos() {
+  if (!document.querySelector('form[action*="/favoritar/"]')) return;
+
+  try {
+    const resposta = await fetch('/perfil-consumidor/', {
+      method: 'GET',
+      credentials: 'same-origin',
+      cache: 'no-store'
     });
 
+    if (!resposta.ok) return;
+
+    const documento = new DOMParser().parseFromString(await resposta.text(), 'text/html');
+    const favoritos = [];
+
+    documento.querySelectorAll('form[action*="/favoritar/"]').forEach(form => {
+      const id = pegarIdLojaFavorito(form);
+      if (id && !favoritos.includes(id)) favoritos.push(id);
+    });
+
+    atualizarCoracoesFavoritos(favoritos);
+  } catch (_) {
+    // Se não der para consultar, o coração fica no estado que veio do HTML.
+  }
 }
-
-
-
-function excluirServicoCard(botao) {
-
-    if (!botao) {
-        return;
-    }
-
-
-    const card =
-        botao.closest(
-            '.servico-card'
-        );
-
-
-    if (!card) {
-        return;
-    }
-
-
-    const confirmou =
-        confirm(
-            'Deseja realmente excluir este serviço?'
-        );
-
-
-    if (!confirmou) {
-        return;
-    }
-
-
-    card.remove();
-}
-
 //#endregion
 
+//#region EVENTOS
+// Um único lugar cuida dos cliques que antes estavam espalhados como onclick nos HTMLs.
+function iniciarEventos() {
+  document.addEventListener('click', evento => {
+    const alvo = evento.target;
+    if (!(alvo instanceof Element)) return;
 
-
-//#region AVATAR PRODUTO
-
-function prepararAvatarProduto() {
-
-    const input =
-        document.getElementById(
-            'foto-responsavel-produto'
-        );
-
-
-    const preview =
-        document.getElementById(
-            'preview-responsavel-produto'
-        );
-
-
-    const avatar =
-        document.querySelector(
-            '.produto-avatar'
-        );
-
-
-    if (
-        !input ||
-        !preview ||
-        !avatar
-    ) {
-        return;
+    const tema = alvo.closest('.theme-toggle');
+    if (tema) {
+      toggleTheme(tema);
+      return;
     }
 
-
-    input.onchange =
-        function () {
-
-            const arquivo =
-                input.files[0];
-
-
-            if (!arquivo) {
-                return;
-            }
-
-
-            if (
-                !arquivo.type.startsWith('image/')
-            ) {
-
-                alert(
-                    'Selecione uma imagem.'
-                );
-
-                input.value = '';
-
-                return;
-            }
-
-
-            const urlImagem =
-                URL.createObjectURL(
-                    arquivo
-                );
-
-
-            preview.src =
-                urlImagem;
-
-
-            avatar.classList.add(
-                'tem-imagem'
-            );
-
-
-            preview.onload =
-                function () {
-
-                    URL.revokeObjectURL(
-                        urlImagem
-                    );
-
-                };
-
-        };
-
-}
-
-//#endregion
-
-
-
-//#region AVATAR SERVIÇO
-
-function prepararAvatarServico() {
-
-    const input =
-        document.getElementById(
-            'foto-responsavel-servico'
-        );
-
-
-    const preview =
-        document.getElementById(
-            'preview-responsavel-servico'
-        );
-
-
-    const avatar =
-        document.querySelector(
-            '.servico-avatar'
-        );
-
-
-    if (
-        !input ||
-        !preview ||
-        !avatar
-    ) {
-        return;
+    const editarConsumidorBtn = alvo.closest('.consumidor-editar-btn');
+    if (editarConsumidorBtn) {
+      editarConsumidor(editarConsumidorBtn);
+      return;
     }
 
+    const editarLoja = alvo.closest('.info-editar-loja');
+    if (editarLoja) {
+      abrirEdicaoLoja(editarLoja);
+      return;
+    }
 
-    input.onchange =
-        function () {
+    const cancelarLoja = alvo.closest('.info-loja-cancelar');
+    if (cancelarLoja) {
+      cancelarEdicaoLoja(cancelarLoja);
+      return;
+    }
 
-            const arquivo =
-                input.files[0];
+    const editarComentario = alvo.closest('.info-comentario-editar');
+    if (editarComentario) {
+      abrirEdicao(editarComentario);
+      return;
+    }
 
+    const editarItem = alvo.closest('.info-item-editar');
+    if (editarItem) {
+      if (editarItem.closest('.info-produto-card')) abrirEdicaoProduto(editarItem);
+      else if (editarItem.closest('.info-servico-card')) abrirEdicaoServico(editarItem);
+      return;
+    }
 
-            if (!arquivo) {
-                return;
-            }
+    const cancelarEdicao = alvo.closest('.info-edicao-cancelar');
+    if (cancelarEdicao) {
+      if (cancelarEdicao.closest('.info-produto-card')) cancelarEdicaoProduto(cancelarEdicao);
+      else if (cancelarEdicao.closest('.info-servico-card')) cancelarEdicaoServico(cancelarEdicao);
+      else if (cancelarEdicao.closest('.info-comentario-card')) fecharEdicao(cancelarEdicao);
+      return;
+    }
 
+    const editarProdutoBtn = alvo.closest('.produto-editar-info');
+    if (editarProdutoBtn) {
+      editarProduto(editarProdutoBtn);
+      return;
+    }
 
-            if (
-                !arquivo.type.startsWith('image/')
-            ) {
+    if (alvo.closest('.produto-cancelar-card')) {
+      cancelarNovoProduto();
+      return;
+    }
 
-                alert(
-                    'Selecione uma imagem.'
-                );
+    if (alvo.closest('.produto-criar-card-btn')) {
+      adicionarProduto();
+      return;
+    }
 
-                input.value = '';
+    const editarServicoBtn = alvo.closest('.servico-editar-info');
+    if (editarServicoBtn) {
+      editarServico(editarServicoBtn);
+      return;
+    }
 
-                return;
-            }
+    if (alvo.closest('.servico-cancelar-card')) {
+      cancelarNovoServico();
+      return;
+    }
 
+    if (alvo.closest('.servico-criar-card-btn')) {
+      adicionarServico();
+      return;
+    }
 
-            const urlImagem =
-                URL.createObjectURL(
-                    arquivo
-                );
+    const confirmarClique = alvo.closest('[data-confirm-click]');
+    if (confirmarClique && !confirm(confirmarClique.dataset.confirmClick)) {
+      evento.preventDefault();
+      return;
+    }
 
+    // Favoritar não pode acionar a navegação do card que está por trás.
+    if (alvo.closest('form[action*="/favoritar/"]')) return;
 
-            preview.src =
-                urlImagem;
+    const navegavel = alvo.closest('[data-url]');
+    if (navegavel) navegar(navegavel);
+  });
 
+  document.addEventListener('change', evento => {
+    const alvo = evento.target;
+    if (!(alvo instanceof Element)) return;
 
-            avatar.classList.add(
-                'tem-imagem'
-            );
+    if (alvo.matches('.produto-categoria-select')) atualizarCategoriaProduto(alvo);
+    if (alvo.matches('.servico-categoria-select')) atualizarCategoriaServico(alvo);
+  });
 
+  document.addEventListener('submit', evento => {
+    const form = evento.target;
+    if (!(form instanceof HTMLFormElement) || !form.dataset.confirm) return;
 
-            preview.onload =
-                function () {
+    if (!confirm(form.dataset.confirm)) evento.preventDefault();
+  });
 
-                    URL.revokeObjectURL(
-                        urlImagem
-                    );
-
-                };
-
-        };
-
+  document.addEventListener('error', evento => {
+    if (evento.target instanceof HTMLImageElement) tratarErroImagem(evento.target);
+  }, true);
 }
-
 //#endregion
-
-
 
 //#region INICIALIZAÇÃO
+// Liga só o que existe na página atual.
+function iniciarPagina() {
+  iniciarTema();
+  iniciarMenuResponsivo();
+  iniciarEventos();
+  iniciarImagens();
+  iniciarEnvioAutomaticoFotos();
+  iniciarClassificacaoLoja();
+  iniciarCep();
+  carregarFavoritos();
+  carregarFavoritosHome();
+}
 
-document.addEventListener(
-    'DOMContentLoaded',
-    function () {
+document.addEventListener('DOMContentLoaded', iniciarPagina);
+//#endregion
 
+document.addEventListener('DOMContentLoaded', function () {
+  // ---- Editar loja ----
+  var btnEditar = document.querySelector('.info-editar-loja');
+  var btnCancelar = document.querySelector('.info-loja-cancelar');
+  var visualizacao = document.querySelector('.info-loja-visualizacao');
+  var edicao = document.querySelector('.info-loja-edicao');
 
-        //#region TEMA
+  if (btnEditar && btnCancelar && visualizacao && edicao) {
+    edicao.style.display = 'none'; // começa escondido
 
-        const themeBtn =
-            document.querySelector(
-                '.theme-toggle'
-            );
+    btnEditar.addEventListener('click', function () {
+      visualizacao.style.display = 'none';
+      edicao.style.display = 'block';
+    });
 
+    btnCancelar.addEventListener('click', function () {
+      edicao.style.display = 'none';
+      visualizacao.style.display = '';
+    });
+  }
 
-        if (
-            localStorage.getItem('theme')
-            ===
-            'dark'
-        ) {
+  // ---- Excluir loja (pede confirmação) ----
+  var formExcluir = document.querySelector('.info-excluir-form');
 
-            document.body.classList.add(
-                'dark'
-            );
+  if (formExcluir) {
+    formExcluir.addEventListener('submit', function (e) {
+      if (!confirm('Deseja excluir esta loja?')) {
+        e.preventDefault();
+      }
+    });
+  }
+});
 
+document.querySelectorAll('.info-comentario-card').forEach(function (card) {
+  var edicao = card.querySelector('.info-comentario-edicao');
+  if (!edicao) return; // comentário de outra pessoa, não tem botões
 
-            if (themeBtn) {
+  var texto = card.querySelector(':scope > p');
+  var acoes = card.querySelector('.info-comentario-acoes');
+  var btnEditar = card.querySelector('.info-comentario-editar');
+  var btnCancelar = card.querySelector('.info-edicao-cancelar');
 
-                themeBtn.textContent =
-                    '☀️ Modo claro';
+  edicao.style.display = 'none'; // começa escondido
 
-            }
+  btnEditar.addEventListener('click', function () {
+    texto.style.display = 'none';
+    acoes.style.display = 'none';
+    edicao.style.display = 'block';
+  });
 
-        }
+  btnCancelar.addEventListener('click', function () {
+    edicao.style.display = 'none';
+    texto.style.display = '';
+    acoes.style.display = '';
+  });
+});
 
-        //#endregion
+document.querySelectorAll('.info-servico-card').forEach(function (card) {
+  var editar = card.querySelector('.info-item-editar');
+  var cancelar = card.querySelector('.info-edicao-cancelar');
+  var visualizacao = card.querySelector('.info-item-visualizacao');
+  var edicao = card.querySelector('.info-item-edicao');
 
+  if (!editar || !edicao) return;
 
+  editar.addEventListener('click', function () {
+    visualizacao.style.display = 'none';   // esconde os textos
+    edicao.style.display = 'block';        // mostra os campos para editar
+  });
 
-        //#region PRODUTOS
+  cancelar.addEventListener('click', function () {
+    edicao.reset();                        // desfaz o que foi digitado
+    edicao.style.display = '';             // volta ao padrão do CSS
+    visualizacao.style.display = '';
+  });
+});
 
-        document
-            .querySelectorAll(
-                '.produto-card'
-            )
-            .forEach(function (card) {
+//#region SALVAR FOTO AUTOMATICAMENTE
+// Quando a pessoa escolhe uma foto numa tela de edição, o formulário é enviado na hora.
+function iniciarEnvioAutomaticoFotos() {
+  // Foto do perfil do consumidor
+  const fotoConsumidor = document.getElementById('foto-consumidor');
+  const formConsumidor = document.getElementById('formEditarConsumidor');
 
-                prepararProdutoCard(
-                    card
-                );
+  if (fotoConsumidor && formConsumidor) {
+    fotoConsumidor.addEventListener('change', function () {
+      if (this.files.length) formConsumidor.submit();
+    });
+  }
 
-            });
+  // Produtos e serviços que já estão cadastrados
+  document.querySelectorAll(
+    '.produto-card-salvo .produto-imagem-input, .servico-card-salvo .servico-imagem-input'
+  ).forEach(function (input) {
+    input.addEventListener('change', function () {
+      if (input.files.length && input.form) input.form.submit();
+    });
+  });
 
+  // Foto principal da loja já cadastrada
+  document.querySelectorAll('.loja-foto-input-auto').forEach(function (input) {
+    input.addEventListener('change', function () {
+      if (input.files.length && input.form) input.form.submit();
+    });
+  });
+}
+//#endregion
 
-        prepararAvatarProduto();
+//#region FAVORITOS NA PÁGINA INICIAL
+const iconesCategoriasHome = {
+  'Alimentos':  { cls: 'cat-alimentos',  icon: 'sl-cat-alimentos' },
+  'Moda':       { cls: 'cat-moda',       icon: 'sl-cat-moda' },
+  'Esportes':   { cls: 'cat-esportes',   icon: 'sl-cat-esportes' },
+  'Construção': { cls: 'cat-construcao', icon: 'sl-cat-construcao' },
+  'Saúde':      { cls: 'cat-saude',      icon: 'sl-cat-saude' },
+  'Pets':       { cls: 'cat-pets',       icon: 'sl-cat-pets' },
+  'Ambiente':   { cls: 'cat-ambiente',   icon: 'sl-cat-ambiente' },
+  'Tecnologia': { cls: 'cat-tecnologia', icon: 'sl-cat-tecnologia' },
+  'Beleza':     { cls: 'cat-beleza',     icon: 'sl-cat-beleza' },
+  'Outros':     { cls: 'cat-outros',     icon: 'sl-cat-outros' }
+};
 
-        //#endregion
+async function carregarFavoritosHome() {
+  const grid = document.getElementById('homeFavoritasGrid');
+  if (!grid || grid.dataset.logado !== '1') return;
 
+  const perfilUrl = grid.dataset.perfilUrl || '/perfil-consumidor/';
+  const catUrl = grid.dataset.catUrl || '/CatAlimentos/';
 
+  try {
+    const resposta = await fetch(perfilUrl, {
+      method: 'GET',
+      credentials: 'same-origin',
+      cache: 'no-store'
+    });
 
-        //#region SERVIÇOS
+    if (!resposta.ok || resposta.url.includes('/login')) return;
 
-        document
-            .querySelectorAll(
-                '.servico-card'
-            )
-            .forEach(function (card) {
+    const documento = new DOMParser().parseFromString(await resposta.text(), 'text/html');
+    const cards = Array.from(documento.querySelectorAll('.favorito-card'));
 
-                prepararServicoCard(
-                    card
-                );
-
-            });
-
-
-        prepararAvatarServico();
-
-        //#endregion
-
+    if (!cards.length) {
+      grid.innerHTML = `
+        <div class="home-favoritos-estado">
+          <h3>Nenhuma loja favorita ainda</h3>
+          <p>Clique no coração em qualquer loja para ela aparecer aqui em destaque.</p>
+          <a class="btn-primary" href="${catUrl}">Explorar categorias</a>
+        </div>
+      `;
+      return;
     }
-);
 
+    grid.innerHTML = '';
+
+    cards.forEach(origCard => {
+      const formOrig = origCard.querySelector('form[action*="/favoritar/"]');
+      const idLoja = pegarIdLojaFavorito(formOrig);
+      const nome = origCard.querySelector('.favorito-conteudo h2')?.textContent.trim() || 'Loja';
+      const imgSrc = origCard.querySelector('.favorito-imagem')?.getAttribute('src') || '';
+
+      let telefone = '';
+      let categoria = 'Outros';
+      origCard.querySelectorAll('.favorito-bloco').forEach(bloco => {
+        const label = bloco.querySelector('.favorito-label')?.textContent.trim() || '';
+        const valor = bloco.querySelector('span:last-child')?.textContent.trim() || '';
+        if (label.startsWith('Telefone')) telefone = valor;
+        if (label.startsWith('Categoria')) categoria = valor || 'Outros';
+      });
+      const endereco = origCard.querySelector('.favorito-endereco')?.textContent.trim() || '';
+      const catInfo = iconesCategoriasHome[categoria] || iconesCategoriasHome.Outros;
+
+      const article = document.createElement('article');
+      article.className = 'loja-card home-fav-card u-pointer';
+      if (idLoja) article.dataset.url = `/loja/${idLoja}/`;
+
+      const capa = document.createElement('div');
+      capa.className = 'loja-card-capa';
+
+      const tag = document.createElement('span');
+      tag.className = `loja-card-tag ${catInfo.cls}`;
+      tag.innerHTML = `<span class="sl-icon ${catInfo.icon}" aria-hidden="true"></span> ${categoria}`;
+      capa.appendChild(tag);
+
+      if (imgSrc) {
+        const img = document.createElement('img');
+        img.className = 'u-cover-image';
+        img.src = imgSrc;
+        img.alt = nome;
+        capa.appendChild(img);
+      } else {
+        const ph = document.createElement('div');
+        ph.className = 'home-fav-placeholder';
+        ph.innerHTML = '<span class="sl-icon sl-store" aria-hidden="true"></span>';
+        capa.appendChild(ph);
+      }
+
+      if (formOrig) {
+        const formClone = formOrig.cloneNode(true);
+        const btnFav = formClone.querySelector('button');
+        if (btnFav) btnFav.className = 'loja-card-fav';
+        capa.appendChild(formClone);
+      }
+
+      const corpo = document.createElement('div');
+      corpo.className = 'loja-card-corpo';
+
+      const h3 = document.createElement('h3');
+      h3.textContent = nome;
+      corpo.appendChild(h3);
+
+      if (telefone) {
+        const pTel = document.createElement('p');
+        pTel.className = 'loja-card-label';
+        pTel.innerHTML = `<span class="sl-icon sl-phone" aria-hidden="true"></span> ${telefone}`;
+        corpo.appendChild(pTel);
+      }
+
+      if (endereco) {
+        const pEnd = document.createElement('p');
+        pEnd.className = 'loja-card-label';
+        pEnd.innerHTML = `<span class="sl-icon sl-pin" aria-hidden="true"></span> <span class="loja-card-endereco">${endereco}</span>`;
+        corpo.appendChild(pEnd);
+      }
+
+      article.appendChild(capa);
+      article.appendChild(corpo);
+      grid.appendChild(article);
+    });
+  } catch (_) {
+    grid.innerHTML = `
+      <div class="home-favoritos-estado">
+        <h3>Não foi possível carregar suas favoritas agora</h3>
+        <a class="btn-secondary" href="${perfilUrl}">Abrir Minha conta</a>
+      </div>
+    `;
+  }
+}
 //#endregion

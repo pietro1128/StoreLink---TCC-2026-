@@ -7,10 +7,10 @@
 <title>StoreLink - Recuperar Senha</title>
 <link rel="icon" type="image/png" href="{% static 'AppStoreLink/images/icon-dark.png' %}">
 
-<link rel="stylesheet" href="{% static 'AppStoreLink/styles/recuperar-senha.css' %}">
-<link rel="stylesheet" href="{% static 'AppStoreLink/styles/mensagens.css' %}">
+<link rel="stylesheet" href="{% static 'AppStoreLink/styles/recuperar-senha.css' %}?v=5">
+<link rel="stylesheet" href="{% static 'AppStoreLink/styles/mensagens.css' %}?v=5">
 
-  <link rel="stylesheet" href="{% static 'AppStoreLink/styles/icons.css' %}">
+  <link rel="stylesheet" href="{% static 'AppStoreLink/styles/icons.css' %}?v=5">
 
 </head>
 
@@ -21,6 +21,7 @@
   <a class="recuperar-page-icon" href="{% url 'index' %}" aria-label="Voltar para a tela inicial">
     <img class="icon-light" src="{% static 'AppStoreLink/images/icon.png' %}" alt="StoreLink">
     <img class="icon-dark" src="{% static 'AppStoreLink/images/icon-dark.png' %}" alt="StoreLink">
+    <span>StoreLink</span>
   </a>
 
   <!-- #endregion -->
@@ -62,6 +63,6 @@
 
   <!-- #endregion -->
   <!-- JS geral do projeto -->
-  <script src="{% static 'AppStoreLink/scripts/index.js' %}"></script>
+  <script src="{% static 'AppStoreLink/scripts/index.js' %}?v=5"></script>
 </body>
 </html>

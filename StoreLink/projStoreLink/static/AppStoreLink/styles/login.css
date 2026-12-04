@@ -1,761 +1,300 @@
+/* ==========================================================================
+   STORELINK — LOGIN DE USUÁRIO (login.css)
+   ========================================================================== */
+
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
-
-/* #region VARIÁVEIS */
-
+/* #region VARIÁVEIS E MODO CLARO */
 :root {
-  --bg-page: #ffffff;
-  --card-bg: #ffffff;
-  --text-color: #1c1c1c;
-  --subtitle-color: #666666;
-  --field-placeholder: #9a9a9a;
-  --field-border: #d8d8d8;
-
-  --auth-gradient:
-    linear-gradient(
-      160deg,
-      #e8534f 0%,
-      #f5943a 100%
-    );
+  --bg-page: #f4f5f6;
+  --surface: #ffffff;
+  --surface-soft: #f3f4f6;
+  --border-color: #e2e5e9;
+  --border-strong: #cbd2d9;
+  --text-color: #111827;
+  --text-secondary: #4b5563;
+  --hint-color: #6b7280;
+  --brand: #4b5563;
+  --brand-text-on: #ffffff;
+  --brand-hover: #374151;
+  --brand-soft: #eceef1;
+  --shadow-lg: 0 18px 46px rgba(19, 42, 31, 0.11);
 }
-
-
-body.dark {
-  --bg-page: #141414;
-  --card-bg: #1f1f1f;
-  --text-color: #f0f0f0;
-  --subtitle-color: #b8b8b8;
-  --field-placeholder: #858585;
-  --field-border: #444444;
-
-  --auth-gradient:
-    linear-gradient(
-      160deg,
-      #a83531 0%,
-      #b8672a 100%
-    );
-}
-
 /* #endregion */
-
-
-/* #region BODY */
-
-body {
-  min-height: 100vh;
-
-  font-family:
-    'Segoe UI',
-    Arial,
-    sans-serif;
-
-  background:
-    var(--bg-page);
-
-  color:
-    var(--text-color);
-
-  transition:
-    background 0.25s ease,
-    color 0.25s ease;
-}
-
-/* #endregion */
-
 
 /* #region MODO ESCURO */
-
-.theme-toggle {
-  position: fixed;
-
-  top: 20px;
-  right: 20px;
-
-  z-index: 300;
-
-  padding:
-    8px
-    14px;
-
-  display: flex;
-
-  align-items: center;
-
-  gap: 6px;
-
-  border:
-    1px solid
-    #444444;
-
-  border-radius: 20px;
-
-  background:
-    #2a2a2a;
-
-  color:
-    #ffffff;
-
-  font-family:
-    inherit;
-
-  font-size: 15px;
-
-  cursor: pointer;
-
-  transition:
-    background 0.2s ease,
-    transform 0.2s ease;
+body.dark,
+html.dark {
+  --bg-page: #121316;
+  --surface: #1c1e22;
+  --surface-soft: #25282e;
+  --border-color: #2f333b;
+  --border-strong: #424854;
+  --text-color: #f3f4f6;
+  --text-secondary: #b8bec8;
+  --hint-color: #8d95a3;
+  --brand: #d1d5db;
+  --brand-text-on: #111827;
+  --brand-hover: #e5e7eb;
+  --brand-soft: rgba(62, 163, 107, 0.16);
+  --shadow-lg: 0 22px 52px rgba(0, 0, 0, 0.5);
 }
-
-
-.theme-toggle:hover {
-  background:
-    #3a3a3a;
-
-  transform:
-    translateY(-1px);
-}
-
 /* #endregion */
 
-
-/* #region ÍCONE STORELINK */
+/* #region BASE E TOPO */
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  background: var(--bg-page);
+  color: var(--text-color);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 84px 20px 32px;
+  transition: background 0.25s ease, color 0.25s ease;
+}
 
 .login-page-icon {
   position: fixed;
-
-  top: 20px;
-  left: 20px;
-
-  z-index: 300;
-
-  width: 52px;
-  height: 52px;
-
-  display: flex;
-
+  top: 18px;
+  left: 24px;
+  z-index: 30;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-
-  border-radius: 50%;
-
+  gap: 10px;
   text-decoration: none;
-
-  transition:
-    transform 0.2s ease,
-    filter 0.2s ease;
+  color: #111111;
+  font-size: 20px;
+  font-weight: 800;
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  padding: 8px 16px;
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(19, 42, 31, 0.06);
+  transition: border-color 0.2s ease, transform 0.2s ease;
 }
-
 
 .login-page-icon:hover {
-  transform:
-    translateY(-2px);
-
-  filter:
-    brightness(0.92);
+  border-color: var(--brand);
+  transform: translateY(-1px);
 }
-
 
 .login-page-icon img {
-  width: 100%;
-  height: 100%;
-
+  width: 30px;
+  height: 30px;
   object-fit: contain;
 }
 
-
-.login-page-icon
-.icon-light {
-  display: block;
-}
-
-
-.login-page-icon
 .icon-dark {
   display: none;
 }
 
-
-body.dark
-.login-page-icon
-.icon-light {
+body.dark .icon-light {
   display: none;
 }
 
-
-body.dark
-.login-page-icon
-.icon-dark {
+body.dark .icon-dark {
   display: block;
 }
 
+.theme-toggle {
+  position: fixed;
+  top: 20px;
+  right: 24px;
+  z-index: 30;
+  background: var(--brand);
+  border: none;
+  color: var(--brand-text-on);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 14px rgba(17, 24, 39, 0.22);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.theme-toggle:hover {
+  background: var(--brand-hover);
+  transform: translateY(-1px);
+}
 /* #endregion */
 
-
-/* #region LOGIN */
-
+/* #region CARD DE LOGIN */
 .login-wrapper {
-  width: 100%;
-
-  min-height: 100vh;
-
-  padding:
-    80px
-    20px
-    50px;
-
+  width: min(460px, 100%);
   display: flex;
-
   flex-direction: column;
-
   align-items: center;
-  justify-content: center;
+  gap: 18px;
 }
-
 
 .login-welcome {
-  margin:
-    0
-    0
-    32px;
-
-  color:
-    var(--text-color);
-
-  font-family:
-    'Yeseva One',
-    Georgia,
-    serif;
-
-  font-size:
-    clamp(
-      28px,
-      3vw,
-      40px
-    );
-
-  font-weight: 400;
-
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 800;
+  color: var(--text-color);
   text-align: center;
+  letter-spacing: -0.02em;
 }
-
-/* #endregion */
-
-
-/* #region CARD */
 
 .login-card {
-  position: relative;
-
   width: 100%;
-
-  max-width: 470px;
-
-  padding:
-    42px
-    48px
-    44px;
-
-  border-radius: 26px;
-
-  background:
-    var(--card-bg);
-
-  text-align: center;
-
-  overflow: hidden;
-
-  box-shadow:
-    0
-    18px
-    50px
-    rgba(0, 0, 0, 0.13);
-
-  transition:
-    background 0.25s ease,
-    box-shadow 0.25s ease;
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  border-radius: 24px;
+  padding: 36px 32px;
+  box-shadow: var(--shadow-lg);
 }
-
-
-.login-card::before {
-  content: '';
-
-  position: absolute;
-
-  top: 0;
-  left: 0;
-
-  width: 100%;
-  height: 7px;
-
-  background:
-    var(--auth-gradient);
-}
-
 
 .login-card h2 {
-  margin:
-    0
-    0
-    8px;
-
-  color:
-    var(--text-color);
-
-  font-family:
-    'Yeseva One',
-    Georgia,
-    serif;
-
-  font-size: 34px;
-
-  font-weight: 400;
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text-color);
+  text-align: center;
+  margin-bottom: 6px;
 }
-
 
 .login-subtitle {
-  margin:
-    0
-    0
-    38px;
-
-  color:
-    var(--subtitle-color);
-
-  font-size: 14px;
-
-  line-height: 1.5;
+  font-size: 14.5px;
+  color: var(--text-secondary);
+  text-align: center;
+  margin-bottom: 24px;
 }
-
-/* #endregion */
-
-
-/* #region FORMULÁRIO */
 
 .login-form {
-  width: 100%;
-
   display: flex;
-
   flex-direction: column;
-
-  gap: 28px;
+  gap: 14px;
 }
-
 
 .login-field {
-  width: 100%;
-
-  min-height: 44px;
-
-  padding:
-    0
-    4px
-    10px;
-
   display: flex;
-
   align-items: center;
-
   gap: 12px;
-
-  border-bottom:
-    1px solid
-    var(--field-border);
-
-  transition:
-    border-color 0.2s ease;
+  background: var(--surface-soft);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 12px;
+  padding: 0 14px;
+  height: 50px;
+  transition: border-color 0.2s ease, background 0.2s ease;
 }
-
 
 .login-field:focus-within {
-  border-bottom-color:
-    #e8534f;
+  border-color: var(--brand);
+  background: var(--surface);
 }
-
 
 .login-field img {
-  width: 21px;
-  height: 21px;
-
-  flex-shrink: 0;
-
+  width: 18px;
+  height: 18px;
   object-fit: contain;
+  opacity: 0.72;
+  flex-shrink: 0;
 }
 
-
-.login-field
-.field-icon-light {
-  display: block;
-}
-
-
-.login-field
 .field-icon-dark {
   display: none;
 }
 
-
-body.dark
-.login-field
-.field-icon-light {
+body.dark .field-icon-light {
   display: none;
 }
 
-
-body.dark
-.login-field
-.field-icon-dark {
+body.dark .field-icon-dark {
   display: block;
 }
-
 
 .login-field input {
-  width: 100%;
-
   flex: 1;
-
+  min-width: 0;
+  height: 100%;
   border: none;
-
-  outline: none;
-
-  background:
-    transparent;
-
-  color:
-    var(--text-color);
-
-  font-family:
-    inherit;
-
+  background: transparent;
+  color: var(--text-color);
   font-size: 15px;
+  outline: none;
 }
 
-
-.login-field
-input::placeholder {
-  color:
-    var(--field-placeholder);
+.login-field input::placeholder {
+  color: var(--hint-color);
 }
-
-/* #endregion */
-
-
-/* #region ESQUECEU A SENHA */
 
 .login-forgot {
-  margin-top: -12px;
-
-  color:
-    var(--subtitle-color);
-
-  font-size: 13px;
-
   text-align: right;
+  font-size: 13.5px;
+  color: var(--text-secondary);
 }
 
-
-.login-forgot a {
-  color:
-    var(--text-color);
-
-  font-weight: 600;
-
-  text-decoration: underline;
-
-  transition:
-    color 0.2s ease;
-}
-
-
-.login-forgot a:hover {
-  color:
-    #e8534f;
-}
-
-/* #endregion */
-
-
-/* #region BOTÃO ENTRAR */
-
-.login-submit-btn {
-  width: 210px;
-
-  min-height: 46px;
-
-  margin:
-    4px
-    auto
-    0;
-
-  padding:
-    12px
-    20px;
-
-  border: none;
-
-  border-radius: 30px;
-
-  background:
-    var(--auth-gradient);
-
-  color:
-    #ffffff;
-
-  font-family:
-    inherit;
-
-  font-size: 14px;
-
-  font-weight: 800;
-
-  letter-spacing: 1px;
-
-  cursor: pointer;
-
-  box-shadow:
-    0
-    10px
-    20px
-    rgba(232, 83, 79, 0.30);
-
-  transition:
-    transform 0.2s ease,
-    filter 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-
-.login-submit-btn:hover {
-  transform:
-    translateY(-2px);
-
-  filter:
-    brightness(1.05);
-
-  box-shadow:
-    0
-    13px
-    24px
-    rgba(232, 83, 79, 0.36);
-}
-
-
-.login-submit-btn:active {
-  transform:
-    translateY(0);
-}
-
-/* #endregion */
-
-
-/* #region CADASTRO */
-
-.login-signup {
-  color:
-    var(--subtitle-color);
-
-  font-size: 13px;
-
-  text-align: center;
-}
-
-
+.login-forgot a,
 .login-signup a {
-  color:
-    #e8534f;
-
-  font-weight: 800;
-
+  color: var(--brand);
+  font-weight: 700;
   text-decoration: none;
 }
 
-
+.login-forgot a:hover,
 .login-signup a:hover {
   text-decoration: underline;
 }
 
-/* #endregion */
-
-
-/* #region MENSAGENS */
-
-.messages-container {
+.login-submit-btn {
+  margin-top: 6px;
   width: 100%;
-
-  max-width: 470px;
-
-  margin-bottom: 15px;
+  height: 50px;
+  border-radius: 999px;
+  border: none;
+  background: var(--brand);
+  color: var(--brand-text-on);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(17, 24, 39, 0.22);
+  transition: background 0.2s ease, transform 0.2s ease;
 }
 
+.login-submit-btn:hover {
+  background: var(--brand-hover);
+  transform: translateY(-1px);
+}
 
-.alert {
-  width: 100%;
-
-  padding:
-    11px
-    14px;
-
-  border-radius: 10px;
-
-  font-size: 13px;
-
-  font-weight: 700;
-
+.login-signup {
+  margin-top: 6px;
   text-align: center;
+  font-size: 14px;
+  color: var(--text-secondary);
 }
-
-
-.alert-error,
-.alert-danger {
-  background:
-    #ffe4e4;
-
-  color:
-    #a71d1d;
-}
-
-
-.alert-success {
-  background:
-    #e3f7e7;
-
-  color:
-    #18702c;
-}
-
 /* #endregion */
-
-
-/* #region MODO ESCURO */
-
-body.dark
-.login-card {
-  border:
-    1px solid
-    #2d2d2d;
-
-  box-shadow:
-    0
-    18px
-    50px
-    rgba(0, 0, 0, 0.45);
-}
-
-
-body.dark
-.login-forgot a {
-  color:
-    #f0f0f0;
-}
-
-
-body.dark
-.login-forgot a:hover {
-  color:
-    #f5943a;
-}
-
-
-body.dark
-.login-signup a {
-  color:
-    #f5943a;
-}
-
-
-body.dark
-.alert-error,
-
-body.dark
-.alert-danger {
-  background:
-    #431c1c;
-
-  color:
-    #ffaaaa;
-}
-
-
-body.dark
-.alert-success {
-  background:
-    #173c20;
-
-  color:
-    #a8e6b6;
-}
-
-/* #endregion */
-
 
 /* #region RESPONSIVIDADE */
-
-@media (
-  max-width: 600px
-) {
-
-  .login-wrapper {
-    padding:
-      100px
-      18px
-      40px;
-  }
-
-
-  .login-welcome {
-    margin-bottom: 25px;
-
-    font-size: 28px;
-  }
-
-
-  .login-card {
-    max-width: 100%;
-
-    padding:
-      38px
-      26px
-      36px;
-
-    border-radius: 22px;
-  }
-
-
-  .login-card h2 {
-    font-size: 30px;
-  }
-
-
-  .login-submit-btn {
-    width: 100%;
-  }
-
-
+@media (max-width: 540px) {
   .login-page-icon {
-    width: 44px;
-    height: 44px;
-
-    top: 16px;
-    left: 16px;
+    left: 14px;
+    top: 14px;
+    padding: 6px 12px;
+    font-size: 17px;
   }
-
 
   .theme-toggle {
-    top: 16px;
-    right: 16px;
-
-    padding:
-      8px
-      12px;
-
-    font-size: 13px;
+    right: 14px;
+    top: 14px;
+    padding: 9px 12px;
   }
 
-}
+  .theme-toggle .theme-label {
+    display: none;
+  }
 
+  .login-card {
+    padding: 26px 20px;
+  }
+}
 /* #endregion */
+body.dark .login-page-icon { color: #ffffff; }

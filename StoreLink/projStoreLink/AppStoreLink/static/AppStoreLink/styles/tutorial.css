@@ -1,617 +1,294 @@
-/* #region página */
+/* ==========================================================================
+   STORELINK — TUTORIAL / COMO NAVEGAR (tutorial.css)
+   Layout editorial somente texto, limpo e organizado em grade de cartões.
+   ========================================================================== */
 
+/* #region CONTAINER E APRESENTAÇÃO */
 .tutorial-page {
-  min-height:
-    calc(100vh - 64px);
-
-  padding:
-    42px 34px 60px;
-
-  background:
-    var(--bg-page);
-
-  color:
-    var(--text-color);
-
-  scroll-behavior:
-    smooth;
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
 }
 
-/* #endregion */
-
-/* #region apresentação */
-
 .tutorial-apresentacao {
-  max-width: 850px;
-
-  margin:
-    0 auto 60px;
-
+  background: linear-gradient(125deg, #181b20 0%, #374151 100%);
+  color: #ffffff;
+  border-radius: var(--radius-xl);
+  padding: 44px 36px;
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  box-shadow: var(--shadow-lg);
 }
 
 .tutorial-tag {
-  display: inline-flex;
-
-  margin-bottom: 14px;
-
-  padding:
-    7px 15px;
-
-  border-radius: 20px;
-
-  background:
-    #000000;
-
-  color:
-    #ffffff;
-
+  display: inline-block;
   font-size: 12px;
-
   font-weight: 800;
-
-  letter-spacing:
-    1.4px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #e5e7eb;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
 }
 
 .tutorial-apresentacao h1 {
-  margin:
-    0 0 10px;
-
-  color:
-    var(--text-color);
-
-  font-size: 42px;
-
-  font-weight: 900;
+  font-size: clamp(28px, 3.4vw, 40px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
 .tutorial-apresentacao p {
-  max-width: 620px;
-
-  margin:
-    0 auto 22px;
-
-  color:
-    var(--hint-color);
-
-  font-size: 17px;
-
-  line-height: 1.5;
+  font-size: 16.5px;
+  color: rgba(243, 244, 246, 0.9);
+  max-width: 560px;
 }
 
 .tutorial-comecar {
-  min-height: 44px;
-
-  padding:
-    0 22px;
-
-  border-radius: 22px;
-
+  margin-top: 6px;
   display: inline-flex;
-
   align-items: center;
-  justify-content: center;
-
-  background:
-    #000000;
-
-  color:
-    #ffffff;
-
-  text-decoration: none;
-
-  font-size: 13px;
-
+  gap: 8px;
+  background: #ffffff;
+  color: #111827;
+  font-size: 14px;
   font-weight: 800;
-
-  transition:
-    transform 0.2s ease,
-    filter 0.2s ease;
+  padding: 12px 24px;
+  border-radius: var(--radius-pill);
+  text-decoration: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  transition: transform 0.2s ease, background 0.2s ease;
 }
 
 .tutorial-comecar:hover {
-  transform:
-    translateY(-2px);
-
-  filter:
-    brightness(0.88);
+  transform: translateY(-2px);
+  background: #f3f4f6;
 }
-
 /* #endregion */
 
-/* #region passos */
+/* #region GRADE DE PASSOS SOMENTE TEXTO */
+.tutorial-passos-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
 
 .tutorial-passo {
-  max-width: 1180px;
-
-  margin:
-    0 auto 62px;
-
-  display: grid;
-
-  grid-template-columns:
-    minmax(280px, 0.75fr)
-    minmax(0, 1.45fr);
-
-  gap: 36px;
-
-  align-items: center;
-}
-
-.tutorial-passo.tutorial-invertido {
-  grid-template-columns:
-    minmax(0, 1.45fr)
-    minmax(280px, 0.75fr);
-}
-
-.tutorial-passo.tutorial-invertido
-.tutorial-texto {
-  order: 2;
-}
-
-.tutorial-passo.tutorial-invertido
-.tutorial-imagem {
-  order: 1;
-}
-
-/* #endregion */
-
-/* #region texto */
-
-.tutorial-texto {
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  padding: 26px 26px 28px;
   display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
 
-  align-items: flex-start;
+.tutorial-passo:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--brand);
+}
 
-  gap: 16px;
+.tutorial-passo-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
 }
 
 .tutorial-numero {
-  min-width: 52px;
-
-  height: 52px;
-
-  border-radius: 15px;
-
-  display: flex;
-
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-
-  background:
-    #000000;
-
-  color:
-    #ffffff;
-
-  font-size: 15px;
-
-  font-weight: 900;
-}
-
-.tutorial-texto h2 {
-  margin:
-    3px 0 10px;
-
-  color:
-    var(--text-color);
-
-  font-size: 25px;
-
-  font-weight: 900;
-}
-
-.tutorial-texto p {
-  margin:
-    0 0 9px;
-
-  color:
-    var(--hint-color);
-
-  font-size: 14px;
-
-  line-height: 1.6;
-}
-
-/* #endregion */
-
-/* #region imagens */
-
-.tutorial-imagem {
-  width: 100%;
-
-  min-height: 340px;
-
-  overflow: hidden;
-
-  border:
-    9px solid
-    #000000;
-
-  border-radius: 20px;
-
-  display: flex;
-
-  align-items: center;
-  justify-content: center;
-
-  background:
-    #e7e7e7;
-
-  box-shadow:
-    0 12px 28px
-    rgba(0, 0, 0, 0.12);
-}
-
-.tutorial-imagem img {
-  width: 100%;
-  height: 100%;
-
-  min-height: 340px;
-
-  display: block;
-
-  object-fit: contain;
-
-  background:
-    #ffffff;
-}
-
-.tutorial-sem-print {
-  width: 100%;
-
-  min-height: 340px;
-
-  display: none;
-
-  align-items: center;
-  justify-content: center;
-
-  padding: 30px;
-
-  color:
-    #666666;
-
-  text-align: center;
-
-  font-size: 14px;
-
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 17px;
   font-weight: 800;
 }
 
-/* #endregion */
-
-/* #region extras */
-
-.tutorial-extras {
-  max-width: 1180px;
-
-  margin:
-    90px auto 0;
+.tutorial-passo-icone {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--surface-soft);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.tutorial-extras > h2 {
-  margin:
-    0 0 22px;
+.tutorial-passo h2 {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-color);
+  letter-spacing: -0.015em;
+}
 
+.tutorial-passo p {
+  font-size: 14.5px;
+  color: var(--text-secondary);
+  line-height: 1.62;
+}
+
+.tutorial-passo strong {
+  color: var(--text-color);
+}
+/* #endregion */
+
+/* #region OUTROS RECURSOS */
+.tutorial-extras {
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  padding: 32px 28px;
+  box-shadow: var(--shadow-sm);
+}
+
+.tutorial-extras h2 {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text-color);
+  margin-bottom: 20px;
   text-align: center;
-
-  color:
-    var(--text-color);
-
-  font-size: 26px;
-
-  font-weight: 900;
 }
 
 .tutorial-extras-grid {
   display: grid;
-
-  grid-template-columns:
-    repeat(
-      3,
-      minmax(0, 1fr)
-    );
-
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
 }
 
 .tutorial-extra-card {
-  padding: 24px;
-
-  border:
-    1px solid
-    #dddddd;
-
-  border-radius: 17px;
-
-  background:
-    #ffffff;
-
-  text-align: center;
-
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
+  background: var(--surface-soft);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
 .tutorial-extra-card:hover {
-  transform:
-    translateY(-4px);
-
-  box-shadow:
-    0 10px 22px
-    rgba(0, 0, 0, 0.08);
+  transform: translateY(-3px);
+  border-color: var(--brand);
 }
 
 .tutorial-extra-card > span {
-  display: block;
-
-  margin-bottom: 10px;
-
-  font-size: 31px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
 }
 
 .tutorial-extra-card h3 {
-  margin:
-    0 0 8px;
-
-  color:
-    #222222;
-
-  font-size: 18px;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text-color);
 }
 
 .tutorial-extra-card p {
-  margin: 0;
-
-  color:
-    #666666;
-
   font-size: 14px;
-
-  line-height: 1.5;
+  color: var(--text-secondary);
+  line-height: 1.55;
 }
 
 .tutorial-extra-card a {
-  display: inline-block;
-
-  margin-top: 14px;
-
-  color:
-    #000000;
-
-  font-size: 12px;
-
-  font-weight: 900;
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  color: var(--brand);
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  padding-top: 6px;
 }
 
+.tutorial-extra-card a:hover {
+  text-decoration: underline;
+}
 /* #endregion */
 
-/* #region final */
-
+/* #region BLOCO FINAL */
 .tutorial-final {
-  max-width: 780px;
-
-  margin:
-    60px auto 0;
-
-  padding: 34px;
-
-  border-radius: 20px;
-
-  background:
-    #eeeeee;
-
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  padding: 38px 28px;
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  box-shadow: var(--shadow-sm);
 }
 
 .tutorial-final h2 {
-  margin:
-    0 0 8px;
-
-  color:
-    #222222;
-
-  font-size: 26px;
-
-  font-weight: 900;
+  font-size: 25px;
+  font-weight: 800;
+  color: var(--text-color);
 }
 
 .tutorial-final p {
-  margin:
-    0 0 20px;
-
-  color:
-    #666666;
-
-  font-size: 14px;
+  font-size: 15.5px;
+  color: var(--text-secondary);
 }
 
 .tutorial-inicio-btn {
-  min-height: 44px;
-
-  padding:
-    0 22px;
-
-  border-radius: 22px;
-
+  margin-top: 6px;
   display: inline-flex;
-
   align-items: center;
   justify-content: center;
-
-  background:
-    #000000;
-
-  color:
-    #ffffff;
-
-  text-decoration: none;
-
-  font-size: 13px;
-
+  background: var(--brand);
+  color: var(--brand-text-on);
+  font-size: 14px;
   font-weight: 800;
-
-  transition:
-    transform 0.2s ease,
-    filter 0.2s ease;
+  padding: 13px 28px;
+  border-radius: var(--radius-pill);
+  text-decoration: none;
+  transition: background 0.2s ease, transform 0.2s ease;
 }
 
 .tutorial-inicio-btn:hover {
-  transform:
-    translateY(-2px);
-
-  filter:
-    brightness(0.88);
+  background: var(--brand-hover);
+  transform: translateY(-2px);
 }
-
 /* #endregion */
 
-/* #region modo escuro */
-
-body.dark
-.tutorial-tag,
-body.dark
-.tutorial-comecar,
-body.dark
-.tutorial-numero,
-body.dark
-.tutorial-inicio-btn {
-  background:
-    #ffffff;
-
-  color:
-    #000000;
-}
-
-body.dark
-.tutorial-imagem {
-  border-color:
-    #ffffff;
-
-  background:
-    #252525;
-}
-
-body.dark
-.tutorial-sem-print {
-  color:
-    #b8b8b8;
-}
-
-body.dark
-.tutorial-extra-card {
-  border-color:
-    #333333;
-
-  background:
-    #1f1f1f;
-}
-
-body.dark
-.tutorial-extra-card h3 {
-  color:
-    #ffffff;
-}
-
-body.dark
-.tutorial-extra-card p {
-  color:
-    #b8b8b8;
-}
-
-body.dark
-.tutorial-extra-card a {
-  color:
-    #ffffff;
-}
-
-body.dark
-.tutorial-final {
-  background:
-    #1f1f1f;
-}
-
-body.dark
-.tutorial-final h2 {
-  color:
-    #ffffff;
-}
-
-body.dark
-.tutorial-final p {
-  color:
-    #b8b8b8;
-}
-
-/* #endregion */
-
-/* #region responsividade */
-
-@media (
-  max-width: 900px
-) {
-
-  .tutorial-passo,
-  .tutorial-passo.tutorial-invertido {
-    grid-template-columns:
-      1fr;
-
-    gap: 20px;
-  }
-
-  .tutorial-passo.tutorial-invertido
-  .tutorial-texto,
-  .tutorial-passo.tutorial-invertido
-  .tutorial-imagem {
-    order: initial;
-  }
-
+/* #region RESPONSIVIDADE */
+@media (max-width: 900px) {
+  .tutorial-passos-grid,
   .tutorial-extras-grid {
-    grid-template-columns:
-      1fr;
+    grid-template-columns: 1fr;
   }
-
 }
 
-@media (
-  max-width: 600px
-) {
-
-  .tutorial-page {
-    padding:
-      30px 18px 45px;
-  }
-
+@media (max-width: 600px) {
   .tutorial-apresentacao {
-    margin-bottom: 45px;
+    padding: 32px 20px;
   }
 
-  .tutorial-apresentacao h1 {
-    font-size: 32px;
+  .tutorial-passo {
+    padding: 20px;
   }
-
-  .tutorial-texto {
-    flex-direction: column;
-  }
-
-  .tutorial-imagem,
-  .tutorial-imagem img,
-  .tutorial-sem-print {
-    min-height: 220px;
-  }
-
-  .tutorial-final {
-    padding: 25px 18px;
-  }
-
 }
-
-/* #endregion */
-
-/* #region icones */
-.tutorial-extra-card > span .sl-icon { font-size:31px; }
-.tutorial-comecar .sl-icon { margin-left:6px; }
 /* #endregion */

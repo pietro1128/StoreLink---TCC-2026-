@@ -1,0 +1,415 @@
+{% load static %}
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>
+    StoreLink - Produtos de {{ loja.nome_loja }}
+  </title>
+
+  <link
+    rel="icon"
+    type="image/png"
+    href="{% static 'AppStoreLink/images/icon-dark.png' %}"
+  >
+
+  <link
+    rel="stylesheet"
+    href="{% static 'AppStoreLink/styles/style.css' %}"
+  >
+
+  <link
+    rel="stylesheet"
+    href="{% static 'AppStoreLink/styles/informacoes-produto.css' %}"
+  >
+
+  <link
+    rel="stylesheet"
+    href="{% static 'AppStoreLink/styles/icons.css' %}"
+  >
+
+</head>
+
+<body>
+
+  <!-- #region TOPBAR -->
+  <div class="topbar">
+
+    <div class="logo-icon">
+
+      <img
+        src="{% static 'AppStoreLink/images/icon-dark.png' %}"
+        alt="StoreLink"
+      >
+
+    </div>
+
+    <a
+      class="nav-btn active"
+      href="{% url 'index' %}"
+    >
+      Início
+    </a>
+
+    <a
+      class="nav-btn"
+      href="{% url 'perfil-loja' %}"
+    >
+      Sua loja
+    </a>
+
+    <a
+      class="nav-btn"
+      href="{% url 'suporte' %}"
+    >
+      Suporte
+    </a>
+
+    <a
+      class="nav-btn"
+      href="{% url 'tutorial' %}"
+    >
+      Como navegar?
+    </a>
+
+    {% if usuario_logado %}
+
+      <button
+        class="nav-account-btn"
+        data-url="{% url 'perfil-consumidor' %}"
+      >
+        <span class="sl-icon sl-user" aria-hidden="true"></span>
+        Minha conta
+      </button>
+
+    {% else %}
+
+      <button
+        class="nav-account-btn"
+        data-url="{% url 'cadastro' %}"
+      >
+        Criar conta ou Entrar
+      </button>
+
+    {% endif %}
+
+    <button class="theme-toggle">
+      <span class="sl-icon sl-moon" aria-hidden="true"></span>
+      <span class="theme-label">Modo escuro</span>
+    </button>
+
+  </div>
+  <!-- #endregion -->
+
+
+  <!-- #region CONTEÚDO -->
+  <main
+    class="
+      info-produto-page
+
+      {% if loja.id_categoria.tipo_categoria == 'Alimentos' %}
+        info-alimentos
+      {% elif loja.id_categoria.tipo_categoria == 'Moda' %}
+        info-moda
+      {% elif loja.id_categoria.tipo_categoria == 'Esportes' %}
+        info-esportes
+      {% elif loja.id_categoria.tipo_categoria == 'Construção' %}
+        info-construcao
+      {% elif loja.id_categoria.tipo_categoria == 'Saúde' %}
+        info-saude
+      {% elif loja.id_categoria.tipo_categoria == 'Pets' %}
+        info-pets
+      {% elif loja.id_categoria.tipo_categoria == 'Ambiente' %}
+        info-ambiente
+      {% elif loja.id_categoria.tipo_categoria == 'Tecnologia' %}
+        info-tecnologia
+      {% elif loja.id_categoria.tipo_categoria == 'Beleza' %}
+        info-beleza
+      {% else %}
+        info-outros
+      {% endif %}
+    "
+  >
+
+    <!-- #region CABEÇALHO -->
+    <div class="info-lista-topo">
+
+      <a
+        class="info-voltar"
+        href="{% url 'InformacoesLoja' loja.id_loja %}"
+        aria-label="Voltar"
+      >
+        <span
+          class="sl-icon sl-arrow-left"
+          aria-hidden="true"
+        ></span>
+      </a>
+
+      <div>
+
+        <h1>
+          PRODUTOS
+        </h1>
+
+        <p>
+          {{ loja.nome_loja }}
+        </p>
+
+      </div>
+
+    </div>
+    <!-- #endregion -->
+
+
+    <!-- #region PRODUTOS -->
+    {% if produtos %}
+
+      <div class="info-produto-grid">
+
+        {% for produto in produtos %}
+
+          <article class="info-produto-card">
+
+            <!-- #region AÇÕES DO PROPRIETÁRIO -->
+            {% if eh_dono %}
+
+              <div class="info-item-acoes">
+
+                <button
+                  type="button"
+                  class="info-item-editar"
+                >
+                  <span
+                    class="sl-icon sl-pencil"
+                    aria-hidden="true"
+                  ></span>
+
+                  Editar
+                </button>
+
+                <form
+                  class="u-inline"
+                  method="POST"
+                  action="{% url 'produto-excluir' produto.id_produto %}"
+                  data-confirm="Deseja excluir o produto {{ produto.nome_produto|escape }}?"
+                >
+                  {% csrf_token %}
+
+                  <button
+                    type="submit"
+                    class="info-item-excluir"
+                  >
+                    <span
+                      class="sl-icon sl-trash"
+                      aria-hidden="true"
+                    ></span>
+
+                    Excluir
+                  </button>
+
+                </form>
+
+              </div>
+
+            {% endif %}
+            <!-- #endregion -->
+
+
+            <!-- #region IMAGEM -->
+            <div class="info-produto-imagem">
+
+              {% if produto.foto %}
+
+                <img
+                  src="{{ produto.foto.url }}"
+                  alt="{{ produto.nome_produto }}"
+                >
+
+                <div class="info-sem-imagem u-hidden">
+                  Sem imagem cadastrada
+                </div>
+
+              {% else %}
+
+                <div class="info-sem-imagem">
+                  Sem imagem cadastrada
+                </div>
+
+              {% endif %}
+
+            </div>
+            <!-- #endregion -->
+
+
+            <!-- #region CORPO -->
+            <div class="info-produto-corpo">
+
+              <!-- #region VISUALIZAÇÃO -->
+              <div class="info-item-visualizacao">
+
+                <span class="info-label">
+                  Nome do produto:
+                </span>
+
+                <h2 class="js-nome">
+                  {{ produto.nome_produto }}
+                </h2>
+
+                <span class="info-label">
+                  Preço do produto:
+                </span>
+
+                <strong class="info-preco js-preco">
+                  R$ {{ produto.preco }}
+                </strong>
+
+                <span class="info-label">
+                  Descrição do produto:
+                </span>
+
+                <p class="js-descricao">
+
+                  {% if produto.descricao %}
+                    {{ produto.descricao }}
+                  {% else %}
+                    Sem descrição.
+                  {% endif %}
+
+                </p>
+
+                {% for avaliacao in produto.avaliacao_set.all %}
+                  <p class="info-item-comentario">
+                    <strong>{{ avaliacao.id_usuario.nome }}</strong> — nota {{ avaliacao.nota }}/5:
+                    {{ avaliacao.comentario|default:"(Sem comentário)" }}
+                  </p>
+                {% endfor %}
+
+              </div>
+              <!-- #endregion -->
+
+
+              <!-- #region EDIÇÃO -->
+              {% if eh_dono %}
+
+                <form
+                  class="info-item-edicao"
+                  method="POST"
+                  action="{% url 'produto-editar' produto.id_produto %}"
+                >
+                  {% csrf_token %}
+
+                  <label>
+                    Nome do produto:
+                  </label>
+
+                  <input
+                    type="text"
+                    name="nome_produto"
+                    class="js-editar-nome"
+                    value="{{ produto.nome_produto }}"
+                    maxlength="100"
+                    required
+                  >
+
+                  <label>
+                    Preço do produto:
+                  </label>
+
+                  <input
+                    type="text"
+                    name="preco_produto"
+                    class="js-editar-preco"
+                    value="{{ produto.preco }}"
+                    required
+                  >
+
+                  <label>
+                    Descrição do produto:
+                  </label>
+
+                  <textarea
+                    name="descricao_produto"
+                    class="js-editar-descricao"
+                  >{{ produto.descricao|default:'' }}</textarea>
+
+                  <div class="info-edicao-botoes">
+
+                    <button
+                      type="submit"
+                      class="info-edicao-salvar"
+                    >
+                      Salvar
+                    </button>
+
+                    <button
+                      type="button"
+                      class="info-edicao-cancelar"
+                    >
+                      Cancelar
+                    </button>
+
+                  </div>
+
+                </form>
+
+              {% endif %}
+              <!-- #endregion -->
+
+            </div>
+            <!-- #endregion -->
+
+          </article>
+
+        {% endfor %}
+
+      </div>
+
+    {% else %}
+
+      <!-- Mostra quando a loja ainda não cadastrou nenhum produto -->
+      <div class="info-vazio">
+
+        <h2>
+          Nenhum produto cadastrado
+        </h2>
+
+        <p>
+          Esta loja ainda não possui produtos cadastrados.
+        </p>
+
+      </div>
+
+    {% endif %}
+    <!-- #endregion -->
+
+  </main>
+
+
+  <!-- #region MENSAGENS -->
+  {% if messages %}
+
+    {% for message in messages %}
+      <p class="info-mensagem {{ message.tags }}">
+        {{ message }}
+      </p>
+    {% endfor %}
+
+  {% endif %}
+  <!-- #endregion -->
+
+
+  <!-- JS geral do projeto -->
+  <script src="{% static 'AppStoreLink/scripts/index.js' %}"></script>
+
+</body>
+
+</html>

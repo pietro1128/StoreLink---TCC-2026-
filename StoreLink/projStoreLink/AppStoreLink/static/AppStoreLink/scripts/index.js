@@ -1,22 +1,99 @@
 //#region TEMA
-// Cuida do modo claro/escuro em todas as páginas.
-function atualizarBotaoTema(botao = document.querySelector('.theme-toggle')) {
-  if (!botao) return;
+// Cuida do modo claro/escuro em todas as páginas com persistência em localStorage.
+function atualizarBotaoTema(botao) {
+  const botoes = botao ? [botao] : Array.from(document.querySelectorAll('.theme-toggle'));
+  if (!botoes.length) return;
   const escuro = document.body.classList.contains('dark');
-  botao.innerHTML = escuro
-    ? '<span class="sl-icon sl-sun" aria-hidden="true"></span><span class="theme-label">Modo claro</span>'
-    : '<span class="sl-icon sl-moon" aria-hidden="true"></span><span class="theme-label">Modo escuro</span>';
+  botoes.forEach(item => {
+    item.innerHTML = escuro
+      ? '<span class="sl-icon sl-sun" aria-hidden="true"></span><span class="theme-label">Modo claro</span>'
+      : '<span class="sl-icon sl-moon" aria-hidden="true"></span><span class="theme-label">Modo escuro</span>';
+    item.setAttribute('aria-pressed', escuro ? 'true' : 'false');
+    item.setAttribute('title', escuro ? 'Ativar modo claro' : 'Ativar modo escuro');
+  });
+}
+
+function aplicarTema(escuro) {
+  document.documentElement.classList.toggle('dark', escuro);
+  if (document.body) {
+    document.body.classList.toggle('dark', escuro);
+  }
 }
 
 function toggleTheme(botao) {
-  document.body.classList.toggle('dark');
-  localStorage.setItem('theme', document.body.classList.contains('dark') ? 'dark' : 'light');
-  atualizarBotaoTema(botao);
+  const escuro = !document.body.classList.contains('dark');
+  aplicarTema(escuro);
+  localStorage.setItem('theme', escuro ? 'dark' : 'light');
+  atualizarBotaoTema();
 }
 
 function iniciarTema() {
-  if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark');
+  const salvo = localStorage.getItem('theme');
+  const escuro = salvo === 'dark';
+  aplicarTema(escuro);
   atualizarBotaoTema();
+}
+
+// Aplica imediatamente o tema salvo para evitar flash claro ao navegar.
+(function () {
+  try {
+    if (localStorage.getItem('theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+  } catch (_) {}
+})();
+//#endregion
+
+//#region MENU RESPONSIVO E SIDEBAR MOBILE
+function fecharMenusMobile() {
+  document.querySelector('.sidebar')?.classList.remove('open');
+  document.querySelector('.sidebar-backdrop')?.classList.remove('open');
+  document.querySelector('.topbar')?.classList.remove('menu-open');
+}
+
+function iniciarMenuResponsivo() {
+  const topbar = document.querySelector('.topbar');
+  const sidebar = document.querySelector('.sidebar');
+
+  // Garante backdrop para a sidebar em telas menores
+  let backdrop = document.querySelector('.sidebar-backdrop');
+  if (sidebar && !backdrop) {
+    backdrop = document.createElement('div');
+    backdrop.className = 'sidebar-backdrop';
+    document.body.appendChild(backdrop);
+  }
+
+  backdrop?.addEventListener('click', fecharMenusMobile);
+
+  document.addEventListener('keydown', evento => {
+    if (evento.key === 'Escape') fecharMenusMobile();
+  });
+
+  if (topbar) {
+    topbar.addEventListener('click', evento => {
+      const alvo = evento.target;
+      if (!(alvo instanceof Element)) return;
+
+      if (alvo.closest('.mobile-menu-btn')) {
+        topbar.classList.toggle('menu-open');
+        return;
+      }
+
+      if (alvo.closest('.mobile-cat-btn') && sidebar) {
+        const abrir = !sidebar.classList.contains('open');
+        sidebar.classList.toggle('open', abrir);
+        backdrop?.classList.toggle('open', abrir);
+      }
+    });
+  }
+
+  sidebar?.addEventListener('click', evento => {
+    const alvo = evento.target;
+    if (!(alvo instanceof Element)) return;
+    if (alvo.closest('.sidebar-close-btn') || alvo.closest('.cat-btn')) {
+      fecharMenusMobile();
+    }
+  });
 }
 //#endregion
 
@@ -586,12 +663,14 @@ function iniciarEventos() {
 // Liga só o que existe na página atual.
 function iniciarPagina() {
   iniciarTema();
+  iniciarMenuResponsivo();
   iniciarEventos();
   iniciarImagens();
   iniciarEnvioAutomaticoFotos();
   iniciarClassificacaoLoja();
   iniciarCep();
   carregarFavoritos();
+  carregarFavoritosHome();
 }
 
 document.addEventListener('DOMContentLoaded', iniciarPagina);
@@ -702,5 +781,136 @@ function iniciarEnvioAutomaticoFotos() {
       if (input.files.length && input.form) input.form.submit();
     });
   });
+}
+//#endregion
+
+//#region FAVORITOS NA PÁGINA INICIAL
+const iconesCategoriasHome = {
+  'Alimentos':  { cls: 'cat-alimentos',  icon: 'sl-cat-alimentos' },
+  'Moda':       { cls: 'cat-moda',       icon: 'sl-cat-moda' },
+  'Esportes':   { cls: 'cat-esportes',   icon: 'sl-cat-esportes' },
+  'Construção': { cls: 'cat-construcao', icon: 'sl-cat-construcao' },
+  'Saúde':      { cls: 'cat-saude',      icon: 'sl-cat-saude' },
+  'Pets':       { cls: 'cat-pets',       icon: 'sl-cat-pets' },
+  'Ambiente':   { cls: 'cat-ambiente',   icon: 'sl-cat-ambiente' },
+  'Tecnologia': { cls: 'cat-tecnologia', icon: 'sl-cat-tecnologia' },
+  'Beleza':     { cls: 'cat-beleza',     icon: 'sl-cat-beleza' },
+  'Outros':     { cls: 'cat-outros',     icon: 'sl-cat-outros' }
+};
+
+async function carregarFavoritosHome() {
+  const grid = document.getElementById('homeFavoritasGrid');
+  if (!grid || grid.dataset.logado !== '1') return;
+
+  const perfilUrl = grid.dataset.perfilUrl || '/perfil-consumidor/';
+  const catUrl = grid.dataset.catUrl || '/CatAlimentos/';
+
+  try {
+    const resposta = await fetch(perfilUrl, {
+      method: 'GET',
+      credentials: 'same-origin',
+      cache: 'no-store'
+    });
+
+    if (!resposta.ok || resposta.url.includes('/login')) return;
+
+    const documento = new DOMParser().parseFromString(await resposta.text(), 'text/html');
+    const cards = Array.from(documento.querySelectorAll('.favorito-card'));
+
+    if (!cards.length) {
+      grid.innerHTML = `
+        <div class="home-favoritos-estado">
+          <h3>Nenhuma loja favorita ainda</h3>
+          <p>Clique no coração em qualquer loja para ela aparecer aqui em destaque.</p>
+          <a class="btn-primary" href="${catUrl}">Explorar categorias</a>
+        </div>
+      `;
+      return;
+    }
+
+    grid.innerHTML = '';
+
+    cards.forEach(origCard => {
+      const formOrig = origCard.querySelector('form[action*="/favoritar/"]');
+      const idLoja = pegarIdLojaFavorito(formOrig);
+      const nome = origCard.querySelector('.favorito-conteudo h2')?.textContent.trim() || 'Loja';
+      const imgSrc = origCard.querySelector('.favorito-imagem')?.getAttribute('src') || '';
+
+      let telefone = '';
+      let categoria = 'Outros';
+      origCard.querySelectorAll('.favorito-bloco').forEach(bloco => {
+        const label = bloco.querySelector('.favorito-label')?.textContent.trim() || '';
+        const valor = bloco.querySelector('span:last-child')?.textContent.trim() || '';
+        if (label.startsWith('Telefone')) telefone = valor;
+        if (label.startsWith('Categoria')) categoria = valor || 'Outros';
+      });
+      const endereco = origCard.querySelector('.favorito-endereco')?.textContent.trim() || '';
+      const catInfo = iconesCategoriasHome[categoria] || iconesCategoriasHome.Outros;
+
+      const article = document.createElement('article');
+      article.className = 'loja-card home-fav-card u-pointer';
+      if (idLoja) article.dataset.url = `/loja/${idLoja}/`;
+
+      const capa = document.createElement('div');
+      capa.className = 'loja-card-capa';
+
+      const tag = document.createElement('span');
+      tag.className = `loja-card-tag ${catInfo.cls}`;
+      tag.innerHTML = `<span class="sl-icon ${catInfo.icon}" aria-hidden="true"></span> ${categoria}`;
+      capa.appendChild(tag);
+
+      if (imgSrc) {
+        const img = document.createElement('img');
+        img.className = 'u-cover-image';
+        img.src = imgSrc;
+        img.alt = nome;
+        capa.appendChild(img);
+      } else {
+        const ph = document.createElement('div');
+        ph.className = 'home-fav-placeholder';
+        ph.innerHTML = '<span class="sl-icon sl-store" aria-hidden="true"></span>';
+        capa.appendChild(ph);
+      }
+
+      if (formOrig) {
+        const formClone = formOrig.cloneNode(true);
+        const btnFav = formClone.querySelector('button');
+        if (btnFav) btnFav.className = 'loja-card-fav';
+        capa.appendChild(formClone);
+      }
+
+      const corpo = document.createElement('div');
+      corpo.className = 'loja-card-corpo';
+
+      const h3 = document.createElement('h3');
+      h3.textContent = nome;
+      corpo.appendChild(h3);
+
+      if (telefone) {
+        const pTel = document.createElement('p');
+        pTel.className = 'loja-card-label';
+        pTel.innerHTML = `<span class="sl-icon sl-phone" aria-hidden="true"></span> ${telefone}`;
+        corpo.appendChild(pTel);
+      }
+
+      if (endereco) {
+        const pEnd = document.createElement('p');
+        pEnd.className = 'loja-card-label';
+        pEnd.innerHTML = `<span class="sl-icon sl-pin" aria-hidden="true"></span> <span class="loja-card-endereco">${endereco}</span>`;
+        corpo.appendChild(pEnd);
+      }
+
+      article.appendChild(capa);
+      article.appendChild(corpo);
+      grid.appendChild(article);
+    });
+  } catch (_) {
+    grid.innerHTML = `
+      <div class="home-favoritos-estado">
+        <h3>Não foi possível carregar suas favoritas agora</h3>
+        <a class="btn-secondary" href="${perfilUrl}">Abrir Minha conta</a>
+      </div>
+    `;
+  }
 }
 //#endregion

@@ -1,0 +1,607 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>StoreLink - Resultados da busca</title>
+
+  <link
+    rel="icon"
+    type="image/png"
+    href="{% static 'AppStoreLink/images/icon-dark.png' %}"
+  >
+
+  <link
+    rel="stylesheet"
+    href="{% static 'AppStoreLink/styles/style.css' %}"
+  >
+
+  <link
+    rel="stylesheet"
+    href="{% static 'AppStoreLink/styles/buscar.css' %}"
+  >
+
+  <link
+    rel="stylesheet"
+    href="{% static 'AppStoreLink/styles/icons.css' %}"
+  >
+</head>
+
+<body>
+
+  <!-- #region navbar -->
+  <!-- Barra de navegação do topo -->
+  <div class="topbar">
+
+    <div class="logo-icon">
+      <img
+        src="{% static 'AppStoreLink/images/icon-dark.png' %}"
+        alt="StoreLink"
+      >
+    </div>
+
+    <a
+      class="nav-btn active"
+      href="{% url 'index' %}"
+    >
+      Início
+    </a>
+
+    <a
+      class="nav-btn"
+      href="{% url 'perfil-loja' %}"
+    >
+      Sua loja
+    </a>
+
+    <a
+      class="nav-btn"
+      href="{% url 'suporte' %}"
+    >
+      Suporte
+    </a>
+
+    <a
+      class="nav-btn"
+      href="{% url 'tutorial' %}"
+    >
+      Como navegar?
+    </a>
+
+    {% if usuario_logado %}
+
+      <button
+        type="button"
+        class="nav-account-btn"
+        data-url="{% url 'perfil-consumidor' %}"
+      >
+        <span
+          class="sl-icon sl-user"
+          aria-hidden="true"
+        ></span>
+
+        Minha conta
+      </button>
+
+    {% else %}
+
+      <button
+        type="button"
+        class="nav-account-btn"
+        data-url="{% url 'cadastro' %}"
+      >
+        Criar conta ou Entrar
+      </button>
+
+    {% endif %}
+
+    <button
+      type="button"
+      class="theme-toggle"
+    >
+      <span
+        class="sl-icon sl-moon"
+        aria-hidden="true"
+      ></span>
+
+      <span class="theme-label">
+        Modo escuro
+      </span>
+    </button>
+
+  </div>
+  <!-- #endregion -->
+
+
+  <!-- #region sidebar -->
+  <!-- Menu lateral com as categorias -->
+  <div class="sidebar-trigger"></div>
+
+  <div class="sidebar">
+
+    <a
+      class="cat-btn cat-alimentos"
+      href="{% url 'CatAlimentos' %}"
+    >
+      Alimentos
+    </a>
+
+    <a
+      class="cat-btn cat-moda"
+      href="{% url 'CatModa' %}"
+    >
+      Moda
+    </a>
+
+    <a
+      class="cat-btn cat-esportes"
+      href="{% url 'CatEsportes' %}"
+    >
+      Esportes
+    </a>
+
+    <a
+      class="cat-btn cat-construcao"
+      href="{% url 'CatConstrucao' %}"
+    >
+      Construção
+    </a>
+
+    <a
+      class="cat-btn cat-saude"
+      href="{% url 'CatSaude' %}"
+    >
+      Saúde
+    </a>
+
+    <a
+      class="cat-btn cat-pets"
+      href="{% url 'CatPets' %}"
+    >
+      Pets
+    </a>
+
+    <a
+      class="cat-btn cat-ambiente"
+      href="{% url 'CatAmbiente' %}"
+    >
+      Ambiente
+    </a>
+
+    <a
+      class="cat-btn cat-tecnologia"
+      href="{% url 'CatTecnologia' %}"
+    >
+      Tecnologia
+    </a>
+
+    <a
+      class="cat-btn cat-beleza"
+      href="{% url 'CatBeleza' %}"
+    >
+      Beleza
+    </a>
+
+    <a
+      class="cat-btn cat-outros"
+      href="{% url 'CatOutros' %}"
+    >
+      Outros
+    </a>
+
+  </div>
+  <!-- #endregion -->
+
+
+  <!-- #region resultados -->
+  <!-- Tudo que foi encontrado pela pesquisa aparece aqui -->
+  <main class="resultados-container">
+
+    <div class="resultados-topo">
+
+      <h1>
+        Resultados para "{{ query }}"
+      </h1>
+
+      <p>
+        {{ total_resultados }} resultado{{ total_resultados|pluralize }}
+      </p>
+
+    </div>
+
+
+    {% if total_resultados == 0 %}
+
+      <!-- Caso a pesquisa não encontre nada -->
+      <div class="resultado-vazio">
+
+        <h2>
+          Nenhum resultado encontrado
+        </h2>
+
+        <p>
+          Não encontramos lojas, produtos ou serviços
+          relacionados a "{{ query }}".
+        </p>
+
+      </div>
+
+    {% else %}
+
+
+      <!-- #region lojas -->
+      {% if lojas %}
+
+        <section class="resultado-secao">
+
+          <h2 class="resultado-secao-titulo">
+            Lojas
+          </h2>
+
+          <div class="resultado-grid">
+
+            {% for loja in lojas %}
+
+              <article
+                class="resultado-card
+                {% if loja.id_categoria.tipo_categoria == 'Alimentos' %}
+                  resultado-alimentos
+                {% elif loja.id_categoria.tipo_categoria == 'Moda' %}
+                  resultado-moda
+                {% elif loja.id_categoria.tipo_categoria == 'Esportes' %}
+                  resultado-esportes
+                {% elif loja.id_categoria.tipo_categoria == 'Construção' %}
+                  resultado-construcao
+                {% elif loja.id_categoria.tipo_categoria == 'Saúde' %}
+                  resultado-saude
+                {% elif loja.id_categoria.tipo_categoria == 'Pets' %}
+                  resultado-pets
+                {% elif loja.id_categoria.tipo_categoria == 'Ambiente' %}
+                  resultado-ambiente
+                {% elif loja.id_categoria.tipo_categoria == 'Tecnologia' %}
+                  resultado-tecnologia
+                {% elif loja.id_categoria.tipo_categoria == 'Beleza' %}
+                  resultado-beleza
+                {% else %}
+                  resultado-outros
+                {% endif %}
+                u-pointer"
+                data-url="{% url 'InformacoesLoja' loja.id_loja %}"
+              >
+
+                <!-- Foto e favorito -->
+                <div class="resultado-card-capa">
+
+                  {% if loja.foto_estabelecimento %}
+                    <img
+                      src="{{ loja.foto_estabelecimento.url }}"
+                      alt="{{ loja.nome_loja }}"
+                      class="resultado-card-imagem"
+                    >
+                  {% endif %}
+
+                  <form
+                    method="POST"
+                    action="{% url 'favoritar-loja' loja.id_loja %}"
+                  >
+                    {% csrf_token %}
+
+                    <button
+                      type="submit"
+                      class="resultado-card-fav"
+                      aria-label="Favoritar loja"
+                    >
+                      <span
+                        class="sl-icon sl-heart"
+                        aria-hidden="true"
+                      ></span>
+                    </button>
+
+                  </form>
+
+                </div>
+
+
+                <!-- Informações da loja -->
+                <div class="resultado-card-corpo">
+
+                  <h3>
+                    {{ loja.nome_loja }}
+                  </h3>
+
+                  {% if loja.telefone_loja %}
+
+                    <div class="resultado-info">
+
+                      <span class="resultado-label">
+                        Telefone:
+                      </span>
+
+                      <span>
+                        {{ loja.telefone_loja }}
+                      </span>
+
+                    </div>
+
+                  {% endif %}
+
+
+                  {% if loja.id_endereco %}
+
+                    <div class="resultado-localizacao">
+
+                      <strong>
+                        Localização:
+                      </strong>
+
+                      <span class="resultado-endereco">
+                        {{ loja.id_endereco.rua }},
+                        {{ loja.id_endereco.numero_estabelecimento }}
+                      </span>
+
+                    </div>
+
+                  {% endif %}
+
+
+                  <span class="resultado-categoria">
+                    {{ loja.id_categoria.tipo_categoria }}
+                  </span>
+
+                </div>
+
+              </article>
+
+            {% endfor %}
+
+          </div>
+
+        </section>
+
+      {% endif %}
+      <!-- #endregion -->
+
+
+      <!-- #region produtos -->
+      {% if produtos %}
+
+        <section class="resultado-secao">
+
+          <h2 class="resultado-secao-titulo">
+            Produtos
+          </h2>
+
+          <div class="resultado-grid">
+
+            {% for produto in produtos %}
+
+              <article
+                class="resultado-card
+                {% if produto.id_categoria.tipo_categoria == 'Alimentos' %}
+                  resultado-alimentos
+                {% elif produto.id_categoria.tipo_categoria == 'Moda' %}
+                  resultado-moda
+                {% elif produto.id_categoria.tipo_categoria == 'Esportes' %}
+                  resultado-esportes
+                {% elif produto.id_categoria.tipo_categoria == 'Construção' %}
+                  resultado-construcao
+                {% elif produto.id_categoria.tipo_categoria == 'Saúde' %}
+                  resultado-saude
+                {% elif produto.id_categoria.tipo_categoria == 'Pets' %}
+                  resultado-pets
+                {% elif produto.id_categoria.tipo_categoria == 'Ambiente' %}
+                  resultado-ambiente
+                {% elif produto.id_categoria.tipo_categoria == 'Tecnologia' %}
+                  resultado-tecnologia
+                {% elif produto.id_categoria.tipo_categoria == 'Beleza' %}
+                  resultado-beleza
+                {% else %}
+                  resultado-outros
+                {% endif %}
+                u-pointer"
+                data-url="{% url 'InformacoesProduto' produto.id_loja.id_loja %}"
+              >
+
+                <!-- Foto do produto -->
+                <div class="resultado-card-capa">
+
+                  {% if produto.foto %}
+
+                    <img
+                      src="{{ produto.foto.url }}"
+                      alt="{{ produto.nome_produto }}"
+                      class="resultado-card-imagem"
+                    >
+
+                  {% endif %}
+
+                </div>
+
+
+                <!-- Informações do produto -->
+                <div class="resultado-card-corpo">
+
+                  <h3>
+                    {{ produto.nome_produto }}
+                  </h3>
+
+                  <div class="resultado-info">
+
+                    <span class="resultado-label">
+                      Preço:
+                    </span>
+
+                    <span class="resultado-preco">
+                      R$ {{ produto.preco }}
+                    </span>
+
+                  </div>
+
+
+                  {% if produto.descricao %}
+
+                    <div class="resultado-descricao">
+                      {{ produto.descricao }}
+                    </div>
+
+                  {% endif %}
+
+
+                  <div class="resultado-loja">
+
+                    <strong>
+                      Vendido em:
+                    </strong>
+
+                    <span>
+                      {{ produto.id_loja.nome_loja }}
+                    </span>
+
+                  </div>
+
+
+                  <span class="resultado-categoria">
+                    {{ produto.id_categoria.tipo_categoria }}
+                  </span>
+
+                </div>
+
+              </article>
+
+            {% endfor %}
+
+          </div>
+
+        </section>
+
+      {% endif %}
+      <!-- #endregion -->
+
+
+      <!-- #region serviços -->
+      {% if servicos %}
+
+        <section class="resultado-secao">
+
+          <h2 class="resultado-secao-titulo">
+            Serviços
+          </h2>
+
+          <div class="resultado-grid">
+
+            {% for servico in servicos %}
+
+              <article
+                class="resultado-card
+                {% if servico.id_loja.id_categoria.tipo_categoria == 'Alimentos' %}
+                  resultado-alimentos
+                {% elif servico.id_loja.id_categoria.tipo_categoria == 'Moda' %}
+                  resultado-moda
+                {% elif servico.id_loja.id_categoria.tipo_categoria == 'Esportes' %}
+                  resultado-esportes
+                {% elif servico.id_loja.id_categoria.tipo_categoria == 'Construção' %}
+                  resultado-construcao
+                {% elif servico.id_loja.id_categoria.tipo_categoria == 'Saúde' %}
+                  resultado-saude
+                {% elif servico.id_loja.id_categoria.tipo_categoria == 'Pets' %}
+                  resultado-pets
+                {% elif servico.id_loja.id_categoria.tipo_categoria == 'Ambiente' %}
+                  resultado-ambiente
+                {% elif servico.id_loja.id_categoria.tipo_categoria == 'Tecnologia' %}
+                  resultado-tecnologia
+                {% elif servico.id_loja.id_categoria.tipo_categoria == 'Beleza' %}
+                  resultado-beleza
+                {% else %}
+                  resultado-outros
+                {% endif %}
+                u-pointer"
+                data-url="{% url 'InformacoesServico' servico.id_loja.id_loja %}"
+              >
+
+                <!-- Foto do serviço -->
+                <div class="resultado-card-capa">
+
+                  {% if servico.foto %}
+
+                    <img
+                      src="{{ servico.foto.url }}"
+                      alt="{{ servico.nome_servico }}"
+                      class="resultado-card-imagem"
+                    >
+
+                  {% endif %}
+
+                </div>
+
+
+                <!-- Informações do serviço -->
+                <div class="resultado-card-corpo">
+
+                  <h3>
+                    {{ servico.nome_servico }}
+                  </h3>
+
+                  <div class="resultado-info">
+
+                    <span class="resultado-label">
+                      Preço:
+                    </span>
+
+                    <span class="resultado-preco">
+                      R$ {{ servico.preco }}
+                    </span>
+
+                  </div>
+
+
+                  {% if servico.descricao %}
+
+                    <div class="resultado-descricao">
+                      {{ servico.descricao }}
+                    </div>
+
+                  {% endif %}
+
+
+                  <div class="resultado-loja">
+
+                    <strong>
+                      Oferecido por:
+                    </strong>
+
+                    <span>
+                      {{ servico.id_loja.nome_loja }}
+                    </span>
+
+                  </div>
+
+                </div>
+
+              </article>
+
+            {% endfor %}
+
+          </div>
+
+        </section>
+
+      {% endif %}
+      <!-- #endregion -->
+
+    {% endif %}
+
+  </main>
+  <!-- #endregion -->
+
+
+  <!-- JS geral do projeto -->
+  <script src="{% static 'AppStoreLink/scripts/index.js' %}"></script>
+
+</body>
+</html>

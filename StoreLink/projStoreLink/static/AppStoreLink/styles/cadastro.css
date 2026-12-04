@@ -1,192 +1,256 @@
-* { margin: 0; padding: 0; box-sizing: border-box; }
+/* ==========================================================================
+   STORELINK — CADASTRO DE USUÁRIO (cadastro.css)
+   ========================================================================== */
 
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* #region VARIÁVEIS E MODO CLARO */
 :root {
-  --bg-page: #ffffff;
-  --text-color: #1c1c1c;
-  --field-bg: #f4f4f4;
-  --field-placeholder: #9a9a9a;
-  --auth-gradient: linear-gradient(160deg, #e8534f 0%, #f5943a 100%);
+  --bg-page: #f4f5f6;
+  --surface: #ffffff;
+  --surface-soft: #f3f4f6;
+  --border-color: #e2e5e9;
+  --border-strong: #cbd2d9;
+  --text-color: #111827;
+  --text-secondary: #4b5563;
+  --hint-color: #6b7280;
+  --brand: #4b5563;
+  --brand-text-on: #ffffff;
+  --brand-hover: #374151;
+  --brand-deep: #1f2937;
+  --brand-soft: #eceef1;
+  --brand-mint: #a7e3bd;
+  --shadow-lg: 0 18px 46px rgba(19, 42, 31, 0.12);
 }
+/* #endregion */
 
-body.dark {
-  --bg-page: #141414;
-  --text-color: #f0f0f0;
-  --field-bg: #232323;
-  --field-placeholder: #7d7d7d;
-  --auth-gradient: linear-gradient(160deg, #a83531 0%, #b8672a 100%);
+/* #region MODO ESCURO */
+body.dark,
+html.dark {
+  --bg-page: #121316;
+  --surface: #1c1e22;
+  --surface-soft: #25282e;
+  --border-color: #2f333b;
+  --border-strong: #424854;
+  --text-color: #f3f4f6;
+  --text-secondary: #b8bec8;
+  --hint-color: #8d95a3;
+  --brand: #d1d5db;
+  --brand-text-on: #111827;
+  --brand-hover: #e5e7eb;
+  --brand-deep: #181a1f;
+  --brand-soft: rgba(62, 163, 107, 0.16);
+  --brand-mint: #8ee0ad;
+  --shadow-lg: 0 22px 52px rgba(0, 0, 0, 0.5);
 }
+/* #endregion */
 
+/* #region BASE E CONTROLE DE TEMA */
 body {
-  font-family: 'Segoe UI', Arial, sans-serif;
+  font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
   background: var(--bg-page);
   color: var(--text-color);
-  transition: background 0.25s ease, color 0.25s ease;
   min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 20px;
+  transition: background 0.25s ease, color 0.25s ease;
 }
 
 .theme-toggle {
   position: fixed;
   top: 20px;
-  right: 20px;
-  z-index: 300;
-  background: #2a2a2a;
-  border: 1px solid #444;
-  color: #fff;
-  font-size: 15px;
-  padding: 8px 14px;
-  border-radius: 20px;
+  right: 24px;
+  z-index: 30;
+  background: var(--brand);
+  border: none;
+  color: var(--brand-text-on);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 18px;
+  border-radius: 999px;
   cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  box-shadow: 0 4px 14px rgba(17, 24, 39, 0.22);
+  transition: background 0.2s ease, transform 0.2s ease;
 }
 
 .theme-toggle:hover {
-  background: #3a3a3a;
+  background: var(--brand-hover);
+  transform: translateY(-1px);
 }
+/* #endregion */
 
+/* #region LAYOUT PRINCIPAL DO CADASTRO */
 .auth-wrapper {
-  display: flex;
-  min-height: 100vh;
+  width: min(1020px, 100%);
+  min-height: 620px;
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  border-radius: 26px;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  box-shadow: var(--shadow-lg);
 }
 
 .auth-side {
-  width: 42%;
-  min-width: 340px;
-  background: var(--auth-gradient);
-  border-radius: 0 40px 40px 0;
-  padding: 40px;
+  position: relative;
+  background: linear-gradient(155deg, #181b20 0%, #2b303a 60%, #3f4654 100%);
+  color: #ffffff;
+  padding: 36px 34px;
   display: flex;
   flex-direction: column;
-  align-items: center;
   justify-content: center;
-  position: relative;
-  color: #fff;
-  container-type: inline-size;
+  overflow: hidden;
+}
+
+.auth-side::after {
+  content: "";
+  position: absolute;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, transparent 70%);
+  right: -110px;
+  bottom: -110px;
+  pointer-events: none;
 }
 
 .auth-side-icon {
   position: absolute;
-  top: 30px;
-  left: 30px;
-  width: 46px;
-  height: 46px;
-  background: #fff;
-  border: none;
-  border-radius: 50%;
-  display: flex;
+  top: 24px;
+  left: 24px;
+  z-index: 5;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 14px;
+  padding: 8px 14px;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  padding: 6px;
-  overflow: hidden;
+  gap: 10px;
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 800;
   cursor: pointer;
-  transition: transform 0.2s ease, filter 0.2s ease;
+  backdrop-filter: blur(6px);
+  transition: background 0.2s ease, transform 0.2s ease;
 }
 
 .auth-side-icon:hover {
-  filter: brightness(0.95);
+  background: rgba(255, 255, 255, 0.24);
   transform: translateY(-1px);
 }
 
-.side-icon-dark {
-  display: none;
-}
-
-body.dark .auth-side-icon {
-  background: #000;
-}
-
-body.dark .side-icon-light {
-  display: none;
-}
-
-body.dark .side-icon-dark {
-  display: block;
-}
-
 .auth-side-icon img {
-  width: 100%;
-  height: 100%;
+  width: 32px;
+  height: 32px;
   object-fit: contain;
 }
 
+.side-icon-light {
+  display: none;
+}
+
+.side-icon-dark {
+  display: block;
+}
+
+.art-line,
+.art-icon {
+  display: none;
+}
+
 .auth-side-content {
-  max-width: 420px;
-  text-align: center;
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 32px;
 }
 
 .auth-side-content h1 {
-  font-family: 'Yeseva One', Georgia, serif;
-  font-size: clamp(20px, 6cqw, 42px);
+  font-size: clamp(28px, 3vw, 36px);
+  font-weight: 800;
   line-height: 1.15;
-  margin-bottom: 24px;
-  white-space: nowrap;
 }
 
 .auth-side-content p {
-  font-family: 'Yeseva One', Georgia, serif;
-  font-weight: 400;
-  font-size: 17px;
-  line-height: 1.5;
-  opacity: 0.95;
-  margin-bottom: 40px;
+  font-size: 15.5px;
+  color: rgba(238, 247, 242, 0.88);
+  line-height: 1.6;
+  max-width: 320px;
 }
 
 .auth-btn-outline {
-  display: inline-block;
-  border: 2px solid #fff;
-  color: #fff;
-  text-decoration: none;
-  font-weight: 700;
+  margin-top: 10px;
+  align-self: flex-start;
+  padding: 12px 32px;
+  border-radius: 999px;
+  border: 2px solid #ffffff;
+  color: #ffffff;
   font-size: 14px;
-  letter-spacing: 1px;
-  padding: 14px 48px;
-  border-radius: 30px;
-  transition: background 0.2s ease, color 0.2s ease;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
 .auth-btn-outline:hover {
-  background: #fff;
-  color: #e8534f;
+  background: #ffffff;
+  color: #1f2937;
+  transform: translateY(-1px);
 }
+/* #endregion */
 
+/* #region FORMULÁRIO DE CADASTRO */
 .auth-form-side {
-  flex: 1;
+  padding: 40px 44px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 40px;
 }
 
 .auth-form-box {
   width: 100%;
-  max-width: 380px;
+  max-width: 410px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  text-align: center;
+  gap: 16px;
 }
 
 .auth-form-box h2 {
-  font-family: 'Yeseva One', Georgia, serif;
-  font-weight: 400;
-  font-size: 40px;
-  margin-bottom: 24px;
+  font-size: 28px;
+  font-weight: 800;
   color: var(--text-color);
+  letter-spacing: -0.02em;
 }
 
 .auth-google-btn {
   width: 46px;
   height: 46px;
   border-radius: 50%;
-  border: 1px solid #d8d8d8;
-  background: #ffffff;
-  display: flex;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-soft);
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  margin-bottom: 36px;
-  padding: 0;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.auth-google-btn:hover {
+  border-color: var(--brand);
+  transform: translateY(-1px);
 }
 
 .auth-google-btn img {
@@ -195,32 +259,36 @@ body.dark .side-icon-dark {
   object-fit: contain;
 }
 
-.auth-google-btn:hover {
-  filter: brightness(0.97);
-}
-
 .auth-form {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 30px;
+  gap: 12px;
 }
 
 .auth-field {
   display: flex;
   align-items: center;
   gap: 12px;
-  border-bottom: 1px solid #d8d8d8;
-  padding-bottom: 10px;
-  color: var(--field-placeholder);
+  background: var(--surface-soft);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 12px;
+  padding: 0 14px;
+  height: 48px;
+  transition: border-color 0.2s ease, background 0.2s ease;
 }
 
-.auth-field svg,
+.auth-field:focus-within {
+  border-color: var(--brand);
+  background: var(--surface);
+}
+
 .auth-field img {
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
   object-fit: contain;
+  opacity: 0.72;
+  flex-shrink: 0;
 }
 
 .field-icon-dark {
@@ -235,50 +303,64 @@ body.dark .field-icon-dark {
   display: block;
 }
 
+body.dark .telefone-icon {
+  filter: invert(1) brightness(1.4);
+}
+
 .auth-field input {
   flex: 1;
+  min-width: 0;
+  height: 100%;
   border: none;
   background: transparent;
-  outline: none;
-  font-size: 15px;
   color: var(--text-color);
+  font-size: 14.5px;
+  outline: none;
 }
 
 .auth-field input::placeholder {
-  color: var(--field-placeholder);
+  color: var(--hint-color);
 }
 
 .auth-submit-btn {
-  margin: 20px auto 0;
-  width: 200px;
-  padding: 14px;
+  margin-top: 8px;
+  width: 100%;
+  height: 48px;
+  border-radius: 999px;
   border: none;
-  border-radius: 30px;
-  background: var(--auth-gradient);
-  color: #fff;
-  font-weight: 700;
-  font-size: 14px;
-  letter-spacing: 1px;
+  background: var(--brand);
+  color: var(--brand-text-on);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
   cursor: pointer;
-  box-shadow: 0 10px 20px rgba(232, 83, 79, 0.35);
+  box-shadow: 0 6px 18px rgba(17, 24, 39, 0.22);
+  transition: background 0.2s ease, transform 0.2s ease;
 }
 
 .auth-submit-btn:hover {
-  filter: brightness(1.05);
+  background: var(--brand-hover);
+  transform: translateY(-1px);
 }
+/* #endregion */
 
-@media (max-width: 800px) {
+/* #region RESPONSIVIDADE */
+@media (max-width: 860px) {
+  body {
+    padding: 76px 16px 28px;
+  }
+
   .auth-wrapper {
-    flex-direction: column;
+    grid-template-columns: 1fr;
+    min-height: auto;
   }
 
   .auth-side {
-    width: 100%;
-    border-radius: 0 0 40px 40px;
-    padding: 80px 30px 50px;
+    padding: 84px 24px 30px;
   }
 
   .auth-form-side {
-    padding: 50px 20px;
+    padding: 28px 22px 34px;
   }
 }
+/* #endregion */

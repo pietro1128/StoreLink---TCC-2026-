@@ -24,87 +24,61 @@
 
   <link
     rel="stylesheet"
-    href="{% static 'AppStoreLink/styles/style.css' %}"
+    href="{% static 'AppStoreLink/styles/style.css' %}?v=5"
   >
 
   <link
     rel="stylesheet"
-    href="{% static 'AppStoreLink/styles/informacoes-loja.css' %}"
+    href="{% static 'AppStoreLink/styles/informacoes-loja.css' %}?v=5"
   >
 
-  <link rel="stylesheet" href="{% static 'AppStoreLink/styles/icons.css' %}">
+  <link rel="stylesheet" href="{% static 'AppStoreLink/styles/icons.css' %}?v=5">
 
 </head>
 
 <body>
 <!-- #region TOPBAR -->
 
-  <div class="topbar">
+  <header class="topbar">
+    <a class="topbar-brand" href="{% url 'index' %}" aria-label="StoreLink - Página inicial">
+      <div class="logo-icon">
+        <img class="brand-icon-light" src="{% static 'AppStoreLink/images/icon.png' %}" alt="StoreLink">
+        <img class="brand-icon-dark" src="{% static 'AppStoreLink/images/icon-dark.png' %}" alt="StoreLink">
+      </div>
+      <span class="brand-name">Store<span class="brand-accent">Link</span></span>
+    </a>
 
-    <div class="logo-icon">
+    <nav class="topbar-nav" aria-label="Navegação principal">
+      <a class="nav-btn active" href="{% url 'index' %}">Início</a>
+      <a class="nav-btn" href="{% url 'perfil-loja' %}">Sua loja</a>
+      <a class="nav-btn" href="{% url 'suporte' %}">Suporte</a>
+      <a class="nav-btn" href="{% url 'tutorial' %}">Como navegar?</a>
+    </nav>
 
-      <img
-        src="{% static 'AppStoreLink/images/icon-dark.png' %}"
-        alt="StoreLink"
-      >
+    <div class="topbar-actions">
+      {% if usuario_logado %}
+        <button type="button" class="nav-account-btn" data-url="{% url 'perfil-consumidor' %}">
+          <span class="sl-icon sl-user" aria-hidden="true"></span>
+          Minha conta
+        </button>
+      {% else %}
+        <button type="button" class="nav-account-btn" data-url="{% url 'cadastro' %}">
+          <span class="sl-icon sl-user" aria-hidden="true"></span>
+          Criar conta ou Entrar
+        </button>
+      {% endif %}
 
+      <button type="button" class="theme-toggle">
+        <span class="sl-icon sl-moon" aria-hidden="true"></span>
+        <span class="theme-label">Modo escuro</span>
+      </button>
+
+      <button type="button" class="mobile-menu-btn" aria-label="Abrir menu">
+        <span class="sl-icon sl-menu" aria-hidden="true"></span>
+      </button>
     </div>
 
-    <a
-      class="nav-btn active"
-      href="{% url 'index' %}"
-    >
-      Início
-    </a>
-
-    <a
-      class="nav-btn"
-      href="{% url 'perfil-loja' %}"
-    >
-      Sua loja
-    </a>
-
-    <a
-      class="nav-btn"
-      href="{% url 'suporte' %}"
-    >
-      Suporte
-    </a>
-
-    <a
-      class="nav-btn"
-      href="{% url 'tutorial' %}"
-    >
-      Como navegar?
-    </a>
-
-    {% if usuario_logado %}
-
-      <button
-        class="nav-account-btn"
-        data-url="{% url 'perfil-consumidor' %}"
-      >
-        <span class="sl-icon sl-user" aria-hidden="true"></span> Minha conta
-      </button>
-
-    {% else %}
-
-      <button
-        class="nav-account-btn"
-        data-url="{% url 'cadastro' %}"
-      >
-        Criar conta ou Entrar
-      </button>
-
-    {% endif %}
-
-    <button
-      class="theme-toggle"
-    >
-      <span class="sl-icon sl-moon" aria-hidden="true"></span><span class="theme-label">Modo escuro</span>
-    </button>
-
-  </div>
+  </header>
 
   <!-- #endregion -->
 
@@ -814,7 +788,7 @@
 
   <!-- #endregion -->
   <!-- JS geral do projeto -->
-  <script src="{% static 'AppStoreLink/scripts/index.js' %}"></script>
+  <script src="{% static 'AppStoreLink/scripts/index.js' %}?v=5"></script>
 </body>
 
 </html>

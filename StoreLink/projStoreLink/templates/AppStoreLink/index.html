@@ -8,292 +8,259 @@
 
   <title>StoreLink</title>
 
-  <link
-    rel="icon"
-    type="image/png"
-    href="{% static 'AppStoreLink/images/icon-dark.png' %}"
-  >
-
-  <link
-    rel="stylesheet"
-    href="{% static 'AppStoreLink/styles/style.css' %}"
-  >
-
-  <link
-    rel="stylesheet"
-    href="{% static 'AppStoreLink/styles/mensagens.css' %}"
-  >
-
-  <link
-    rel="stylesheet"
-    href="{% static 'AppStoreLink/styles/icons.css' %}"
-  >
-
+  <link rel="icon" type="image/png" href="{% static 'AppStoreLink/images/icon-dark.png' %}">
+  <link rel="stylesheet" href="{% static 'AppStoreLink/styles/style.css' %}?v=5">
+  <link rel="stylesheet" href="{% static 'AppStoreLink/styles/mensagens.css' %}?v=5">
+  <link rel="stylesheet" href="{% static 'AppStoreLink/styles/icons.css' %}?v=5">
 </head>
 
 <body>
 
   <!-- #region mensagens -->
-
   {% if messages %}
-
     <div class="messages-container">
-
       {% for message in messages %}
-
         <div class="alert alert-{{ message.tags }}">
           {{ message }}
         </div>
-
       {% endfor %}
-
     </div>
-
   {% endif %}
-
   <!-- #endregion -->
 
   <!-- #region navbar -->
+  <header class="topbar">
 
-  <div class="topbar">
-
-    <div class="logo-icon">
-
-      <img
-        src="{% static 'AppStoreLink/images/icon-dark.png' %}"
-        alt="StoreLink"
-      >
-
-    </div>
-
-    <a
-      class="nav-btn active"
-      href="{% url 'index' %}"
-    >
-      Início
-    </a>
-
-    <a
-      class="nav-btn"
-      href="{% url 'perfil-loja' %}"
-    >
-      Sua loja
-    </a>
-
-    <a
-      class="nav-btn"
-      href="{% url 'suporte' %}"
-    >
-      Suporte
-    </a>
-
-    <a
-      class="nav-btn"
-      href="{% url 'tutorial' %}"
-    >
-      Como navegar?
-    </a>
-
-    {% if usuario_logado %}
-
-      <button
-        type="button"
-        class="nav-account-btn"
-        data-url="{% url 'perfil-consumidor' %}"
-      >
-        <span
-          class="sl-icon sl-user"
-          aria-hidden="true"
-        ></span>
-
-        Minha conta
-      </button>
-
-    {% else %}
-
-      <button
-        type="button"
-        class="nav-account-btn"
-        data-url="{% url 'cadastro' %}"
-      >
-        Criar conta ou Entrar
-      </button>
-
-    {% endif %}
-
-    <button
-      type="button"
-      class="theme-toggle"
-    >
-      <span
-        class="sl-icon sl-moon"
-        aria-hidden="true"
-      ></span>
-
-      <span class="theme-label">
-        Modo escuro
-      </span>
+    <button type="button" class="mobile-cat-btn" aria-label="Abrir categorias">
+      <span class="sl-icon sl-cat-outros" aria-hidden="true"></span>
+      <span>Categorias</span>
     </button>
 
-  </div>
-
-  <!-- #endregion -->
-
-  <!-- #region sidebar -->
-
-  <div class="sidebar-trigger"></div>
-
-  <div class="sidebar">
-
-    <a
-      class="cat-btn cat-alimentos {% if categoria == 'Alimentos' %}cat-active{% endif %}"
-      href="{% url 'CatAlimentos' %}"
-    >
-      Alimentos
+    <a class="topbar-brand" href="{% url 'index' %}" aria-label="StoreLink - Página inicial">
+      <div class="logo-icon">
+        <img class="brand-icon-light" src="{% static 'AppStoreLink/images/icon.png' %}" alt="StoreLink">
+        <img class="brand-icon-dark" src="{% static 'AppStoreLink/images/icon-dark.png' %}" alt="StoreLink">
+      </div>
+      <span class="brand-name">Store<span class="brand-accent">Link</span></span>
     </a>
 
-    <a
-      class="cat-btn cat-moda {% if categoria == 'Moda' %}cat-active{% endif %}"
-      href="{% url 'CatModa' %}"
-    >
-      Moda
-    </a>
+    <nav class="topbar-nav" aria-label="Navegação principal">
+      <a class="nav-btn active" href="{% url 'index' %}">Início</a>
+      <a class="nav-btn" href="{% url 'perfil-loja' %}">Sua loja</a>
+      <a class="nav-btn" href="{% url 'suporte' %}">Suporte</a>
+      <a class="nav-btn" href="{% url 'tutorial' %}">Como navegar?</a>
+    </nav>
 
-    <a
-      class="cat-btn cat-esportes {% if categoria == 'Esportes' %}cat-active{% endif %}"
-      href="{% url 'CatEsportes' %}"
-    >
-      Esportes
-    </a>
+    <div class="topbar-actions">
+      {% if usuario_logado %}
+        <button type="button" class="nav-account-btn" data-url="{% url 'perfil-consumidor' %}">
+          <span class="sl-icon sl-user" aria-hidden="true"></span>
+          Minha conta
+        </button>
+      {% else %}
+        <button type="button" class="nav-account-btn" data-url="{% url 'cadastro' %}">
+          <span class="sl-icon sl-user" aria-hidden="true"></span>
+          Criar conta ou Entrar
+        </button>
+      {% endif %}
 
-    <a
-      class="cat-btn cat-construcao {% if categoria == 'Construção' %}cat-active{% endif %}"
-      href="{% url 'CatConstrucao' %}"
-    >
-      Construção
-    </a>
-
-    <a
-      class="cat-btn cat-saude {% if categoria == 'Saúde' %}cat-active{% endif %}"
-      href="{% url 'CatSaude' %}"
-    >
-      Saúde
-    </a>
-
-    <a
-      class="cat-btn cat-pets {% if categoria == 'Pets' %}cat-active{% endif %}"
-      href="{% url 'CatPets' %}"
-    >
-      Pets
-    </a>
-
-    <a
-      class="cat-btn cat-ambiente {% if categoria == 'Ambiente' %}cat-active{% endif %}"
-      href="{% url 'CatAmbiente' %}"
-    >
-      Ambiente
-    </a>
-
-    <a
-      class="cat-btn cat-tecnologia {% if categoria == 'Tecnologia' %}cat-active{% endif %}"
-      href="{% url 'CatTecnologia' %}"
-    >
-      Tecnologia
-    </a>
-
-    <a
-      class="cat-btn cat-beleza {% if categoria == 'Beleza' %}cat-active{% endif %}"
-      href="{% url 'CatBeleza' %}"
-    >
-      Beleza
-    </a>
-
-    <a
-      class="cat-btn cat-outros {% if categoria == 'Outros' %}cat-active{% endif %}"
-      href="{% url 'CatOutros' %}"
-    >
-      Outros
-    </a>
-
-  </div>
-
-  <!-- #endregion -->
-
-  <!-- #region pesquisa -->
-
-  <div class="main">
-
-    <img
-      class="logo-img logo-light"
-      src="{% static 'AppStoreLink/images/logo-light.png' %}"
-      alt="StoreLink"
-    >
-
-    <img
-      class="logo-img logo-dark"
-      src="{% static 'AppStoreLink/images/logo-dark.png' %}"
-      alt="StoreLink"
-    >
-
-    <form
-      class="search-container"
-      action="{% url 'buscar' %}"
-      method="GET"
-    >
-
-      <button
-        type="submit"
-        class="search-icon-btn"
-        aria-label="Pesquisar"
-      >
-
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-
-          <circle
-            cx="11"
-            cy="11"
-            r="7"
-          ></circle>
-
-          <line
-            x1="21"
-            y1="21"
-            x2="16.65"
-            y2="16.65"
-          ></line>
-
-        </svg>
-
+      <button type="button" class="theme-toggle">
+        <span class="sl-icon sl-moon" aria-hidden="true"></span>
+        <span class="theme-label">Modo escuro</span>
       </button>
 
-      <input
-        type="text"
-        name="q"
-        class="search-input"
-        placeholder="Pesquisar..."
-        autocomplete="off"
-      >
-
-    </form>
-
-    <div class="hint-text">
-      Pesquise alguma loja ou produto que deseje...
+      <button type="button" class="mobile-menu-btn" aria-label="Abrir menu">
+        <span class="sl-icon sl-menu" aria-hidden="true"></span>
+      </button>
     </div>
 
-  </div>
+  </header>
+  <!-- #endregion -->
 
+  <!-- #region conteúdo principal com sidebar -->
+  <div class="app-shell">
+
+    <!-- #region sidebar -->
+    <div class="sidebar-trigger"></div>
+
+    <aside class="sidebar" aria-label="Categorias">
+      <div class="sidebar-header-mobile">
+        <strong>Categorias</strong>
+        <button type="button" class="sidebar-close-btn" aria-label="Fechar categorias">
+          <span class="sl-icon sl-x" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <a class="cat-btn cat-alimentos {% if categoria == 'Alimentos' %}cat-active{% endif %}" href="{% url 'CatAlimentos' %}">
+        <span class="sl-icon sl-cat-alimentos" aria-hidden="true"></span>
+        <span>Alimentos</span>
+        <span class="sl-icon sl-chevron-right cat-chevron" aria-hidden="true"></span>
+      </a>
+
+      <a class="cat-btn cat-moda {% if categoria == 'Moda' %}cat-active{% endif %}" href="{% url 'CatModa' %}">
+        <span class="sl-icon sl-cat-moda" aria-hidden="true"></span>
+        <span>Moda</span>
+        <span class="sl-icon sl-chevron-right cat-chevron" aria-hidden="true"></span>
+      </a>
+
+      <a class="cat-btn cat-esportes {% if categoria == 'Esportes' %}cat-active{% endif %}" href="{% url 'CatEsportes' %}">
+        <span class="sl-icon sl-cat-esportes" aria-hidden="true"></span>
+        <span>Esportes</span>
+        <span class="sl-icon sl-chevron-right cat-chevron" aria-hidden="true"></span>
+      </a>
+
+      <a class="cat-btn cat-construcao {% if categoria == 'Construção' %}cat-active{% endif %}" href="{% url 'CatConstrucao' %}">
+        <span class="sl-icon sl-cat-construcao" aria-hidden="true"></span>
+        <span>Construção</span>
+        <span class="sl-icon sl-chevron-right cat-chevron" aria-hidden="true"></span>
+      </a>
+
+      <a class="cat-btn cat-saude {% if categoria == 'Saúde' %}cat-active{% endif %}" href="{% url 'CatSaude' %}">
+        <span class="sl-icon sl-cat-saude" aria-hidden="true"></span>
+        <span>Saúde</span>
+        <span class="sl-icon sl-chevron-right cat-chevron" aria-hidden="true"></span>
+      </a>
+
+      <a class="cat-btn cat-pets {% if categoria == 'Pets' %}cat-active{% endif %}" href="{% url 'CatPets' %}">
+        <span class="sl-icon sl-cat-pets" aria-hidden="true"></span>
+        <span>Pets</span>
+        <span class="sl-icon sl-chevron-right cat-chevron" aria-hidden="true"></span>
+      </a>
+
+      <a class="cat-btn cat-ambiente {% if categoria == 'Ambiente' %}cat-active{% endif %}" href="{% url 'CatAmbiente' %}">
+        <span class="sl-icon sl-cat-ambiente" aria-hidden="true"></span>
+        <span>Ambiente</span>
+        <span class="sl-icon sl-chevron-right cat-chevron" aria-hidden="true"></span>
+      </a>
+
+      <a class="cat-btn cat-tecnologia {% if categoria == 'Tecnologia' %}cat-active{% endif %}" href="{% url 'CatTecnologia' %}">
+        <span class="sl-icon sl-cat-tecnologia" aria-hidden="true"></span>
+        <span>Tecnologia</span>
+        <span class="sl-icon sl-chevron-right cat-chevron" aria-hidden="true"></span>
+      </a>
+
+      <a class="cat-btn cat-beleza {% if categoria == 'Beleza' %}cat-active{% endif %}" href="{% url 'CatBeleza' %}">
+        <span class="sl-icon sl-cat-beleza" aria-hidden="true"></span>
+        <span>Beleza</span>
+        <span class="sl-icon sl-chevron-right cat-chevron" aria-hidden="true"></span>
+      </a>
+
+      <a class="cat-btn cat-outros {% if categoria == 'Outros' %}cat-active{% endif %}" href="{% url 'CatOutros' %}">
+        <span class="sl-icon sl-cat-outros" aria-hidden="true"></span>
+        <span>Outros</span>
+        <span class="sl-icon sl-chevron-right cat-chevron" aria-hidden="true"></span>
+      </a>
+    </aside>
+    <!-- #endregion -->
+
+    <!-- #region hero e pesquisa -->
+    <main class="main">
+
+      <section class="hero-wrapper">
+        <div class="hero-banner">
+          <div class="hero-content">
+            <div class="hero-brand-row">
+              <div class="hero-logo-wrap">
+                <img class="logo-img logo-light" src="{% static 'AppStoreLink/images/logo-light.png' %}" alt="StoreLink">
+                <img class="logo-img logo-dark" src="{% static 'AppStoreLink/images/logo-dark.png' %}" alt="StoreLink">
+              </div>
+              <span class="hero-eyebrow">Compre Local</span>
+            </div>
+
+            <h1 class="hero-title">
+              O melhor do <span>comércio local</span> em um só lugar
+            </h1>
+
+            <div class="hero-divider" aria-hidden="true"></div>
+
+            <p class="hero-subtitle">
+              Encontre lojas, serviços e produtos das empresas da sua cidade no StoreLink. Apoie o comércio local!
+            </p>
+          </div>
+        </div>
+
+        <form class="search-container" action="{% url 'buscar' %}" method="GET">
+          <span class="search-leading-icon" aria-hidden="true">
+            <span class="sl-icon sl-search"></span>
+          </span>
+
+          <input
+            type="text"
+            name="q"
+            class="search-input"
+            placeholder="Pesquisar loja, produto ou serviço..."
+            autocomplete="off"
+          >
+
+          <button type="submit" class="search-icon-btn" aria-label="Pesquisar">
+            <span>Buscar</span>
+            <span class="sl-icon sl-arrow-right" aria-hidden="true"></span>
+          </button>
+        </form>
+
+        <div class="hint-text">
+          Pesquise alguma loja, produto ou serviço que deseje...
+        </div>
+      </section>
+
+      <!-- #region lojas favoritas -->
+      <section class="home-highlights">
+        <div class="home-section-header">
+          <h2 class="home-section-title">Lojas favoritas</h2>
+          <a class="home-section-link" href="{% url 'perfil-consumidor' %}">
+            Ver todas
+            <span class="sl-icon sl-arrow-right" aria-hidden="true"></span>
+          </a>
+        </div>
+
+        <div
+          class="home-favoritos-grid"
+          id="homeFavoritasGrid"
+          data-logado="{% if usuario_logado %}1{% else %}0{% endif %}"
+          data-login-url="{% url 'login' %}"
+          data-perfil-url="{% url 'perfil-consumidor' %}"
+          data-cat-url="{% url 'CatAlimentos' %}"
+        >
+          <div class="home-favoritos-estado">
+            {% if usuario_logado %}
+              <p>Carregando suas lojas favoritas...</p>
+            {% else %}
+              <h3>Suas lojas favoritas aparecerão aqui</h3>
+              <p>Entre na sua conta para favoritar lojas e acessá-las rapidamente pela página inicial.</p>
+              <a class="btn-primary" href="{% url 'login' %}">Entrar na minha conta</a>
+            {% endif %}
+          </div>
+        </div>
+      </section>
+      <!-- #endregion -->
+
+      <!-- #region chamada para lojistas -->
+      <section class="home-cta-strip">
+        <div class="home-cta-text">
+          <h3>Tem uma loja ou oferece serviços na cidade?</h3>
+          <p>Cadastre seu estabelecimento no StoreLink e conecte seus produtos e serviços a novos clientes.</p>
+        </div>
+
+        <div class="home-cta-actions">
+          <a class="btn-primary" href="{% url 'perfil-loja' %}">
+            <span class="sl-icon sl-store" aria-hidden="true"></span>
+            Gerenciar sua loja
+          </a>
+          <a class="btn-secondary" href="{% url 'suporte' %}">
+            Suporte
+          </a>
+        </div>
+      </section>
+      <!-- #endregion -->
+
+    </main>
+    <!-- #endregion -->
+
+  </div>
   <!-- #endregion -->
 
   <!-- JS geral do projeto -->
-
-  <script src="{% static 'AppStoreLink/scripts/index.js' %}"></script>
+  <script src="{% static 'AppStoreLink/scripts/index.js' %}?v=5"></script>
 
 </body>
-
 </html>
