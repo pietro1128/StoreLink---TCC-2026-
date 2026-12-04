@@ -119,3 +119,101 @@ body.dark .suporte-alerta-dark {
   }
 }
 /* #endregion */
+/* #region FORMULÁRIO DE SUPORTE */
+.suporte-form {
+  width: min(560px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 24px;
+  text-align: left;
+}
+
+.suporte-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-color);
+}
+
+.suporte-textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-soft);
+  color: var(--text-color);
+  font-size: 15px;
+  line-height: 1.5;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.suporte-textarea::placeholder {
+  color: var(--hint-color);
+}
+
+.suporte-textarea:focus {
+  border-color: var(--brand);
+  background: var(--surface);
+}
+
+.suporte-form-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.suporte-enviar-btn {
+  background: var(--brand);
+  color: var(--brand-text-on);
+  border: none;
+  border-radius: var(--radius-pill);
+  padding: 12px 26px;
+  font-size: 14.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.suporte-enviar-btn:hover {
+  background: var(--brand-hover);
+  transform: translateY(-1px);
+}
+
+.suporte-gmail-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-soft);
+  color: var(--text-color);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  padding: 11px 20px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.suporte-gmail-btn:hover {
+  border-color: var(--brand);
+  background: var(--surface-hover);
+}
+
+.suporte-feedback {
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--brand-soft);
+  color: var(--text-color);
+}
+
+.suporte-feedback.erro {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+/* #endregion */

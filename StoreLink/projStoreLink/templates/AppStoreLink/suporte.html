@@ -16,17 +16,17 @@
 
   <link
     rel="stylesheet"
-    href="{% static 'AppStoreLink/styles/style.css' %}?v=6"
+    href="{% static 'AppStoreLink/styles/style.css' %}?v=8"
   >
 
   <link
     rel="stylesheet"
-    href="{% static 'AppStoreLink/styles/suporte.css' %}?v=6"
+    href="{% static 'AppStoreLink/styles/suporte.css' %}?v=8"
   >
 
   <link
     rel="stylesheet"
-    href="{% static 'AppStoreLink/styles/icons.css' %}?v=6"
+    href="{% static 'AppStoreLink/styles/icons.css' %}?v=8"
   >
 </head>
 
@@ -195,6 +195,44 @@
     </p>
 
 
+    <form
+      id="formSuporte"
+      class="suporte-form"
+      data-email="StoreLinkOficialSuporte@gmail.com"
+      novalidate
+    >
+      <label class="suporte-label" for="suporteMensagem">
+        Descreva seu problema ou dúvida
+      </label>
+
+      <textarea
+        id="suporteMensagem"
+        class="suporte-textarea"
+        rows="4"
+        maxlength="1500"
+        placeholder="Escreva aqui o que aconteceu..."
+        required
+      ></textarea>
+
+      <div class="suporte-form-acoes">
+        <button type="submit" class="suporte-enviar-btn">
+          Enviar para o suporte
+        </button>
+
+        <a
+          id="suporteGmailLink"
+          class="suporte-gmail-btn u-hidden"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Abrir no Gmail Web
+        </a>
+      </div>
+
+      <p id="suporteFeedback" class="suporte-feedback u-hidden" role="status"></p>
+    </form>
+
     <a
       class="suporte-email"
       href="mailto:StoreLinkOficialSuporte@gmail.com"
@@ -209,7 +247,7 @@
   <!-- JS geral do projeto -->
     </div>
 
-  <script src="{% static 'AppStoreLink/scripts/index.js' %}?v=6"></script>
+  <script src="{% static 'AppStoreLink/scripts/index.js' %}?v=8"></script>
 
 </body>
 

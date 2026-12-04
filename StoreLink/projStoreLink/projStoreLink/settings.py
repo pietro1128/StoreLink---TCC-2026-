@@ -29,8 +29,7 @@ SECRET_KEY = 'django-insecure-zly-^r+k*jr$cua78-@kdxp-=dp4uh*xxzh#rb0t1@d4oz8&qy
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
-
+ALLOWED_HOSTS = ['.vercel.app', 'localhost', '127.0.0.1']
 
 # Application definition
 
@@ -53,8 +52,10 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
 ]
 
+STATICFILES_DIRS = [BASE_DIR / 'static']
 ROOT_URLCONF = 'projStoreLink.urls'
 
 TEMPLATES = [

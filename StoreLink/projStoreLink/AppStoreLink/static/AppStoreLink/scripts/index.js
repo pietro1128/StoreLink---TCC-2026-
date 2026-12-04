@@ -442,12 +442,12 @@ function abrirEdicaoLoja(botao) {
   preencher('.js-editar-loja-nome', valor('.js-loja-nome'));
   preencher('.js-editar-loja-rua', valor('.js-loja-rua'));
   preencher('.js-editar-loja-numero', valor('.js-loja-numero'));
-  preencher('.js-editar-loja-cep', valor('.js-loja-cep'));
+  preencher('.js-editar-loja-cep', formatarCep(valor('.js-loja-cep')));
   preencher('.js-editar-loja-email', valor('.js-loja-email'));
 
   const telefone = valor('.js-loja-telefone');
-  preencher('.js-editar-loja-telefone', telefone === 'Não informado' ? '' : telefone);
-  preencher('.js-editar-loja-cnpj', valor('.js-loja-cnpj'));
+  preencher('.js-editar-loja-telefone', telefone === 'Não informado' ? '' : formatarTelefone(telefone));
+  preencher('.js-editar-loja-cnpj', formatarCnpj(valor('.js-loja-cnpj')));
 
   const linkElemento = card.querySelector('.js-loja-link');
   const link = linkElemento ? (linkElemento.dataset.link || linkElemento.textContent.trim()) : '';
@@ -476,7 +476,7 @@ function abrirEdicaoItem(botao, tipo) {
   if (!nome || !preco || !descricao || !inputNome || !inputPreco || !inputDescricao) return;
 
   inputNome.value = nome.textContent.trim();
-  inputPreco.value = preco.textContent.replace('R$', '').trim();
+  inputPreco.value = formatarMoedaValorInicial(preco.textContent);
   const atual = descricao.textContent.trim();
   inputDescricao.value = atual === 'Sem descrição.' ? '' : atual;
   card.classList.add('editando');
@@ -675,6 +675,8 @@ function iniciarPagina() {
   iniciarImagens();
   iniciarEnvioAutomaticoFotos();
   iniciarPreservacaoFotoConsumidor();
+  iniciarMascaras();
+  iniciarFormularioSuporte();
   iniciarClassificacaoLoja();
   iniciarCep();
   carregarFavoritos();
@@ -956,6 +958,165 @@ function iniciarPreservacaoFotoConsumidor() {
 
     form.dataset.reenviandoFoto = '1';
     form.submit();
+  });
+}
+//#endregion
+
+
+//#region MÁSCARAS E FORMATAÇÃO DE MOEDA
+function somenteDigitos(valor) {
+  return String(valor || '').replace(/\D/g, '');
+}
+
+function formatarCpf(valor) {
+  const d = somenteDigitos(valor).slice(0, 11);
+  if (d.length <= 3) return d;
+  if (d.length <= 6) return `${d.slice(0, 3)}.${d.slice(3)}`;
+  if (d.length <= 9) return `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6)}`;
+  return `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}`;
+}
+
+function formatarCnpj(valor) {
+  const d = somenteDigitos(valor).slice(0, 14);
+  if (d.length <= 2) return d;
+  if (d.length <= 5) return `${d.slice(0, 2)}.${d.slice(2)}`;
+  if (d.length <= 8) return `${d.slice(0, 2)}.${d.slice(2, 5)}.${d.slice(5)}`;
+  if (d.length <= 12) return `${d.slice(0, 2)}.${d.slice(2, 5)}.${d.slice(5, 8)}/${d.slice(8)}`;
+  return `${d.slice(0, 2)}.${d.slice(2, 5)}.${d.slice(5, 8)}/${d.slice(8, 12)}-${d.slice(12)}`;
+}
+
+function formatarTelefone(valor) {
+  const d = somenteDigitos(valor).slice(0, 11);
+  if (d.length <= 2) return d.length ? `(${d}` : '';
+  if (d.length <= 7) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+}
+
+function formatarCep(valor) {
+  const d = somenteDigitos(valor).slice(0, 8);
+  if (d.length <= 5) return d;
+  return `${d.slice(0, 5)}-${d.slice(5)}`;
+}
+
+function formatarMoedaDigitacao(valor) {
+  const digitos = somenteDigitos(valor).slice(0, 10);
+  if (!digitos) return '';
+  const numero = parseInt(digitos, 10) / 100;
+  return 'R$ ' + numero.toLocaleString('pt-BR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+}
+
+function formatarMoedaValorInicial(valor) {
+  const limpo = String(valor || '').replace(/R\$/g, '').trim();
+  if (!limpo) return '';
+  let normalizado = limpo;
+  if (normalizado.includes(',') && normalizado.includes('.')) {
+    normalizado = normalizado.replace(/\./g, '').replace(',', '.');
+  } else if (normalizado.includes(',')) {
+    normalizado = normalizado.replace(',', '.');
+  }
+  const num = Number(normalizado);
+  if (!Number.isFinite(num) || num <= 0) return '';
+  return 'R$ ' + num.toLocaleString('pt-BR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+}
+
+function desformatarMoedaParaBackend(valor) {
+  const limpo = String(valor || '').replace(/R\$/g, '').replace(/\s/g, '');
+  if (!limpo) return '';
+  if (limpo.includes(',')) {
+    return limpo.replace(/\./g, '').replace(',', '.');
+  }
+  return limpo;
+}
+
+function iniciarMascaras() {
+  const aplicar = (seletor, fnFormatar, tipo) => {
+    document.querySelectorAll(seletor).forEach(campo => {
+      if (campo.dataset.mascaraPreparada) return;
+      campo.dataset.mascaraPreparada = tipo;
+
+      if (campo.value) {
+        campo.value = tipo === 'moeda'
+          ? formatarMoedaValorInicial(campo.value)
+          : fnFormatar(campo.value);
+      }
+
+      campo.addEventListener('input', () => {
+        campo.value = fnFormatar(campo.value);
+      });
+    });
+  };
+
+  aplicar('input[name="cpf"]', formatarCpf, 'digitos');
+  aplicar('input[name="cnpj"]', formatarCnpj, 'digitos');
+  aplicar('input[name="telefone"], input[name="telefone_loja"]', formatarTelefone, 'digitos');
+  aplicar('input[name="cep"]', formatarCep, 'digitos');
+  aplicar('input[name="preco_produto"], input[name="preco"]', formatarMoedaDigitacao, 'moeda');
+
+  // Antes de enviar ao Django, converte para o formato exato esperado pela views.py
+  document.addEventListener('submit', evento => {
+    const form = evento.target;
+    if (!(form instanceof HTMLFormElement) || evento.defaultPrevented) return;
+
+    form.querySelectorAll('input[data-mascara-preparada]').forEach(campo => {
+      const tipo = campo.dataset.mascaraPreparada;
+      if (tipo === 'digitos') {
+        campo.value = somenteDigitos(campo.value);
+      } else if (tipo === 'moeda') {
+        campo.value = desformatarMoedaParaBackend(campo.value);
+      }
+    });
+  });
+}
+//#endregion
+
+
+//#region FORMULÁRIO DE SUPORTE (SEM BANCO DE DADOS)
+function iniciarFormularioSuporte() {
+  const form = document.getElementById('formSuporte');
+  const campo = document.getElementById('suporteMensagem');
+  const feedback = document.getElementById('suporteFeedback');
+  const gmailLink = document.getElementById('suporteGmailLink');
+  if (!form || !campo || form.dataset.suportePreparado) return;
+  form.dataset.suportePreparado = '1';
+
+  form.addEventListener('submit', evento => {
+    evento.preventDefault();
+    const texto = campo.value.trim();
+
+    if (!texto) {
+      if (feedback) {
+        feedback.textContent = 'Escreva seu problema ou dúvida antes de enviar.';
+        feedback.classList.remove('u-hidden');
+        feedback.classList.add('erro');
+      }
+      campo.focus();
+      return;
+    }
+
+    const destino = form.dataset.email || 'StoreLinkOficialSuporte@gmail.com';
+    const assunto = encodeURIComponent('Suporte StoreLink - Relato de problema');
+    const corpo = encodeURIComponent(texto);
+
+    const mailtoUrl = `mailto:${destino}?subject=${assunto}&body=${corpo}`;
+    const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(destino)}&su=${assunto}&body=${corpo}`;
+
+    if (gmailLink) {
+      gmailLink.href = gmailUrl;
+      gmailLink.classList.remove('u-hidden');
+    }
+
+    if (feedback) {
+      feedback.textContent = 'Abrindo seu e-mail com a mensagem preenchida para envio ao suporte. Se preferir, clique em "Abrir no Gmail Web".';
+      feedback.classList.remove('u-hidden', 'erro');
+    }
+
+    window.location.href = mailtoUrl;
   });
 }
 //#endregion
