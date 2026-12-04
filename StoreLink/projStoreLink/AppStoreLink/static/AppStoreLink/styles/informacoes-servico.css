@@ -321,3 +321,46 @@
   }
 }
 /* #endregion */
+/* #region TEMA DINÂMICO POR CATEGORIA */
+.info-alimentos { --info-accent: #dc2626; --info-pill-bg: #fee2e2; --info-pill-text: #991b1b; }
+body.dark .info-alimentos { --info-accent: #f87171; --info-pill-bg: rgba(239, 68, 68, 0.20); --info-pill-text: #fca5a5; }
+.info-moda { --info-accent: #8b5a2b; --info-pill-bg: #efe2d8; --info-pill-text: #5c3a21; }
+body.dark .info-moda { --info-accent: #d4a373; --info-pill-bg: rgba(161, 111, 74, 0.24); --info-pill-text: #e2bfa5; }
+.info-esportes { --info-accent: #ea580c; --info-pill-bg: #ffedd5; --info-pill-text: #9a3412; }
+body.dark .info-esportes { --info-accent: #fb923c; --info-pill-bg: rgba(249, 115, 22, 0.20); --info-pill-text: #fdba74; }
+.info-construcao { --info-accent: #ca8a04; --info-pill-bg: #fef3c7; --info-pill-text: #854d0e; }
+body.dark .info-construcao { --info-accent: #facc15; --info-pill-bg: rgba(234, 179, 8, 0.20); --info-pill-text: #fde047; }
+.info-saude { --info-accent: #2563eb; --info-pill-bg: #dbeafe; --info-pill-text: #1e40af; }
+body.dark .info-saude { --info-accent: #60a5fa; --info-pill-bg: rgba(59, 130, 246, 0.20); --info-pill-text: #93c5fd; }
+.info-pets { --info-accent: #0891b2; --info-pill-bg: #cffafe; --info-pill-text: #155e75; }
+body.dark .info-pets { --info-accent: #22d3ee; --info-pill-bg: rgba(6, 182, 212, 0.20); --info-pill-text: #67e8f9; }
+.info-ambiente { --info-accent: #16a34a; --info-pill-bg: #dcfce7; --info-pill-text: #166534; }
+body.dark .info-ambiente { --info-accent: #4ade80; --info-pill-bg: rgba(34, 197, 94, 0.20); --info-pill-text: #86efac; }
+.info-tecnologia { --info-accent: #9333ea; --info-pill-bg: #f3e8ff; --info-pill-text: #6b21a8; }
+body.dark .info-tecnologia { --info-accent: #c084fc; --info-pill-bg: rgba(168, 85, 247, 0.20); --info-pill-text: #d8b4fe; }
+.info-beleza { --info-accent: #db2777; --info-pill-bg: #fce7f3; --info-pill-text: #9d174d; }
+body.dark .info-beleza { --info-accent: #f472b6; --info-pill-bg: rgba(236, 72, 153, 0.20); --info-pill-text: #f9a8d4; }
+.info-outros { --info-accent: #4b5563; --info-pill-bg: #eef0f3; --info-pill-text: #374151; }
+body.dark .info-outros { --info-accent: #9ca3af; --info-pill-bg: rgba(156, 163, 175, 0.20); --info-pill-text: #d1d5db; }
+
+.info-lista-topo {
+  border-color: var(--info-accent, var(--border-color));
+}
+
+.info-lista-topo p {
+  color: var(--info-accent, var(--brand));
+}
+
+.info-servico-card {
+  border-color: var(--info-accent, var(--border-color));
+}
+
+.info-servico-card:hover {
+  border-color: var(--info-accent, var(--brand));
+}
+
+.info-preco {
+  background: var(--info-pill-bg, var(--brand-soft));
+  color: var(--info-pill-text, var(--brand));
+}
+/* #endregion */

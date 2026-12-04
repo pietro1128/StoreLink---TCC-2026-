@@ -24,15 +24,15 @@
 
   <link
     rel="stylesheet"
-    href="{% static 'AppStoreLink/styles/style.css' %}?v=5"
+    href="{% static 'AppStoreLink/styles/style.css' %}?v=6"
   >
 
   <link
     rel="stylesheet"
-    href="{% static 'AppStoreLink/styles/informacoes-loja.css' %}?v=5"
+    href="{% static 'AppStoreLink/styles/informacoes-loja.css' %}?v=6"
   >
 
-  <link rel="stylesheet" href="{% static 'AppStoreLink/styles/icons.css' %}?v=5">
+  <link rel="stylesheet" href="{% static 'AppStoreLink/styles/icons.css' %}?v=6">
 
 </head>
 
@@ -639,7 +639,15 @@
               <div class="info-comentario-topo">
 
                 <div class="info-comentario-avatar">
-                  <span class="sl-icon sl-user" aria-hidden="true"></span>
+                  {% if avaliacao.id_usuario.foto %}
+                    <img
+                      src="{{ avaliacao.id_usuario.foto.url }}"
+                      alt="{{ avaliacao.id_usuario.nome }}"
+                      class="info-comentario-avatar-img"
+                    >
+                  {% else %}
+                    <span class="sl-icon sl-user" aria-hidden="true"></span>
+                  {% endif %}
                 </div>
 
                 <div>
@@ -788,7 +796,7 @@
 
   <!-- #endregion -->
   <!-- JS geral do projeto -->
-  <script src="{% static 'AppStoreLink/scripts/index.js' %}?v=5"></script>
+  <script src="{% static 'AppStoreLink/scripts/index.js' %}?v=6"></script>
 </body>
 
 </html>

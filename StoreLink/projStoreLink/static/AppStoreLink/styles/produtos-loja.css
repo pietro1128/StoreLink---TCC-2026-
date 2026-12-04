@@ -510,3 +510,62 @@
   }
 }
 /* #endregion */
+/* #region TEMA DINÂMICO POR CATEGORIA */
+.produto-page[data-categoria-loja="Alimentos"], .produto-card[data-categoria="Alimentos"] { --cat-accent: #dc2626; --cat-bg: #fee2e2; --cat-text: #991b1b; }
+body.dark .produto-page[data-categoria-loja="Alimentos"], body.dark .produto-card[data-categoria="Alimentos"] { --cat-accent: #f87171; --cat-bg: rgba(239, 68, 68, 0.20); --cat-text: #fca5a5; }
+.produto-page[data-categoria-loja="Moda"], .produto-card[data-categoria="Moda"] { --cat-accent: #8b5a2b; --cat-bg: #efe2d8; --cat-text: #5c3a21; }
+body.dark .produto-page[data-categoria-loja="Moda"], body.dark .produto-card[data-categoria="Moda"] { --cat-accent: #d4a373; --cat-bg: rgba(161, 111, 74, 0.24); --cat-text: #e2bfa5; }
+.produto-page[data-categoria-loja="Esportes"], .produto-card[data-categoria="Esportes"] { --cat-accent: #ea580c; --cat-bg: #ffedd5; --cat-text: #9a3412; }
+body.dark .produto-page[data-categoria-loja="Esportes"], body.dark .produto-card[data-categoria="Esportes"] { --cat-accent: #fb923c; --cat-bg: rgba(249, 115, 22, 0.20); --cat-text: #fdba74; }
+.produto-page[data-categoria-loja="Construção"], .produto-card[data-categoria="Construção"] { --cat-accent: #ca8a04; --cat-bg: #fef3c7; --cat-text: #854d0e; }
+body.dark .produto-page[data-categoria-loja="Construção"], body.dark .produto-card[data-categoria="Construção"] { --cat-accent: #facc15; --cat-bg: rgba(234, 179, 8, 0.20); --cat-text: #fde047; }
+.produto-page[data-categoria-loja="Saúde"], .produto-card[data-categoria="Saúde"] { --cat-accent: #2563eb; --cat-bg: #dbeafe; --cat-text: #1e40af; }
+body.dark .produto-page[data-categoria-loja="Saúde"], body.dark .produto-card[data-categoria="Saúde"] { --cat-accent: #60a5fa; --cat-bg: rgba(59, 130, 246, 0.20); --cat-text: #93c5fd; }
+.produto-page[data-categoria-loja="Pets"], .produto-card[data-categoria="Pets"] { --cat-accent: #0891b2; --cat-bg: #cffafe; --cat-text: #155e75; }
+body.dark .produto-page[data-categoria-loja="Pets"], body.dark .produto-card[data-categoria="Pets"] { --cat-accent: #22d3ee; --cat-bg: rgba(6, 182, 212, 0.20); --cat-text: #67e8f9; }
+.produto-page[data-categoria-loja="Ambiente"], .produto-card[data-categoria="Ambiente"] { --cat-accent: #16a34a; --cat-bg: #dcfce7; --cat-text: #166534; }
+body.dark .produto-page[data-categoria-loja="Ambiente"], body.dark .produto-card[data-categoria="Ambiente"] { --cat-accent: #4ade80; --cat-bg: rgba(34, 197, 94, 0.20); --cat-text: #86efac; }
+.produto-page[data-categoria-loja="Tecnologia"], .produto-card[data-categoria="Tecnologia"] { --cat-accent: #9333ea; --cat-bg: #f3e8ff; --cat-text: #6b21a8; }
+body.dark .produto-page[data-categoria-loja="Tecnologia"], body.dark .produto-card[data-categoria="Tecnologia"] { --cat-accent: #c084fc; --cat-bg: rgba(168, 85, 247, 0.20); --cat-text: #d8b4fe; }
+.produto-page[data-categoria-loja="Beleza"], .produto-card[data-categoria="Beleza"] { --cat-accent: #db2777; --cat-bg: #fce7f3; --cat-text: #9d174d; }
+body.dark .produto-page[data-categoria-loja="Beleza"], body.dark .produto-card[data-categoria="Beleza"] { --cat-accent: #f472b6; --cat-bg: rgba(236, 72, 153, 0.20); --cat-text: #f9a8d4; }
+.produto-page[data-categoria-loja="Outros"], .produto-card[data-categoria="Outros"] { --cat-accent: #4b5563; --cat-bg: #eef0f3; --cat-text: #374151; }
+body.dark .produto-page[data-categoria-loja="Outros"], body.dark .produto-card[data-categoria="Outros"] { --cat-accent: #9ca3af; --cat-bg: rgba(156, 163, 175, 0.20); --cat-text: #d1d5db; }
+
+.produto-badge,
+.produto-categoria-salva,
+.produto-categoria-selecionada {
+  background: var(--cat-bg, var(--brand-soft));
+  color: var(--cat-text, var(--brand));
+}
+
+.produto-topo,
+.produto-card {
+  border-color: var(--cat-accent, var(--border-color));
+}
+
+.produto-editar-texto,
+.produto-sacola,
+.produto-dinheiro {
+  color: var(--cat-accent, var(--brand));
+}
+
+.produto-dinheiro {
+  background: var(--cat-bg, var(--brand-soft));
+  color: var(--cat-text, var(--brand));
+}
+
+.produto-card-conteudo select.cat-alimentos,
+.produto-card-conteudo select.cat-moda,
+.produto-card-conteudo select.cat-esportes,
+.produto-card-conteudo select.cat-construcao,
+.produto-card-conteudo select.cat-saude,
+.produto-card-conteudo select.cat-pets,
+.produto-card-conteudo select.cat-ambiente,
+.produto-card-conteudo select.cat-tecnologia,
+.produto-card-conteudo select.cat-beleza,
+.produto-card-conteudo select.cat-outros {
+  border-color: currentColor;
+  font-weight: 700;
+}
+/* #endregion */

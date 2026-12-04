@@ -311,6 +311,13 @@ function atualizarCategoriaProduto(select) {
   const categoria = select.options[select.selectedIndex]?.dataset.categoria || '';
   const texto = card.querySelector('.produto-categoria-selecionada');
   card.classList.toggle('tem-categoria', !!categoria);
+  if (categoria) card.dataset.categoria = categoria;
+  else card.removeAttribute('data-categoria');
+
+  Object.values(classesCategorias).forEach(cls => select.classList.remove(cls));
+  if (categoria && classesCategorias[categoria]) {
+    select.classList.add(classesCategorias[categoria]);
+  }
   if (texto) texto.textContent = categoria || 'Nenhuma categoria selecionada';
 }
 
@@ -667,6 +674,7 @@ function iniciarPagina() {
   iniciarEventos();
   iniciarImagens();
   iniciarEnvioAutomaticoFotos();
+  iniciarPreservacaoFotoConsumidor();
   iniciarClassificacaoLoja();
   iniciarCep();
   carregarFavoritos();
@@ -912,5 +920,42 @@ async function carregarFavoritosHome() {
       </div>
     `;
   }
+}
+//#endregion
+
+
+//#region PRESERVAR FOTO DO CONSUMIDOR AO EDITAR
+function iniciarPreservacaoFotoConsumidor() {
+  const form = document.getElementById('formEditarConsumidor');
+  const inputFoto = document.getElementById('foto-consumidor');
+  const preview = document.getElementById('preview-consumidor');
+  if (!form || !inputFoto || !preview || form.dataset.fotoPreservada) return;
+  form.dataset.fotoPreservada = '1';
+
+  form.addEventListener('submit', async function (evento) {
+    if (form.dataset.reenviandoFoto === '1') return;
+    if (inputFoto.files && inputFoto.files.length > 0) return;
+
+    const srcAtual = preview.getAttribute('src');
+    if (!srcAtual) return;
+
+    evento.preventDefault();
+    try {
+      const resp = await fetch(srcAtual, { credentials: 'same-origin' });
+      if (resp.ok) {
+        const blob = await resp.blob();
+        const nomeArquivo = srcAtual.split('/').pop().split('?')[0] || 'foto-perfil.png';
+        const arquivo = new File([blob], nomeArquivo, { type: blob.type || 'image/png' });
+        const dt = new DataTransfer();
+        dt.items.add(arquivo);
+        inputFoto.files = dt.files;
+      }
+    } catch (_) {
+      // Se falhar, envia normalmente
+    }
+
+    form.dataset.reenviandoFoto = '1';
+    form.submit();
+  });
 }
 //#endregion

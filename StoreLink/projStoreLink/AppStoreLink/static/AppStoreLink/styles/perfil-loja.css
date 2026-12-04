@@ -529,3 +529,62 @@
   }
 }
 /* #endregion */
+/* #region TEMA DINÂMICO POR CATEGORIA DA LOJA */
+body.classificacao-alimentos { --loja-cat-accent: #dc2626; --loja-cat-bg: #fee2e2; --loja-cat-text: #991b1b; }
+body.dark.classificacao-alimentos { --loja-cat-accent: #f87171; --loja-cat-bg: rgba(239, 68, 68, 0.20); --loja-cat-text: #fca5a5; }
+body.classificacao-moda { --loja-cat-accent: #8b5a2b; --loja-cat-bg: #efe2d8; --loja-cat-text: #5c3a21; }
+body.dark.classificacao-moda { --loja-cat-accent: #d4a373; --loja-cat-bg: rgba(161, 111, 74, 0.24); --loja-cat-text: #e2bfa5; }
+body.classificacao-esportes { --loja-cat-accent: #ea580c; --loja-cat-bg: #ffedd5; --loja-cat-text: #9a3412; }
+body.dark.classificacao-esportes { --loja-cat-accent: #fb923c; --loja-cat-bg: rgba(249, 115, 22, 0.20); --loja-cat-text: #fdba74; }
+body.classificacao-construcao { --loja-cat-accent: #ca8a04; --loja-cat-bg: #fef3c7; --loja-cat-text: #854d0e; }
+body.dark.classificacao-construcao { --loja-cat-accent: #facc15; --loja-cat-bg: rgba(234, 179, 8, 0.20); --loja-cat-text: #fde047; }
+body.classificacao-saude { --loja-cat-accent: #2563eb; --loja-cat-bg: #dbeafe; --loja-cat-text: #1e40af; }
+body.dark.classificacao-saude { --loja-cat-accent: #60a5fa; --loja-cat-bg: rgba(59, 130, 246, 0.20); --loja-cat-text: #93c5fd; }
+body.classificacao-pets { --loja-cat-accent: #0891b2; --loja-cat-bg: #cffafe; --loja-cat-text: #155e75; }
+body.dark.classificacao-pets { --loja-cat-accent: #22d3ee; --loja-cat-bg: rgba(6, 182, 212, 0.20); --loja-cat-text: #67e8f9; }
+body.classificacao-ambiente { --loja-cat-accent: #16a34a; --loja-cat-bg: #dcfce7; --loja-cat-text: #166534; }
+body.dark.classificacao-ambiente { --loja-cat-accent: #4ade80; --loja-cat-bg: rgba(34, 197, 94, 0.20); --loja-cat-text: #86efac; }
+body.classificacao-tecnologia { --loja-cat-accent: #9333ea; --loja-cat-bg: #f3e8ff; --loja-cat-text: #6b21a8; }
+body.dark.classificacao-tecnologia { --loja-cat-accent: #c084fc; --loja-cat-bg: rgba(168, 85, 247, 0.20); --loja-cat-text: #d8b4fe; }
+body.classificacao-beleza { --loja-cat-accent: #db2777; --loja-cat-bg: #fce7f3; --loja-cat-text: #9d174d; }
+body.dark.classificacao-beleza { --loja-cat-accent: #f472b6; --loja-cat-bg: rgba(236, 72, 153, 0.20); --loja-cat-text: #f9a8d4; }
+body.classificacao-outros { --loja-cat-accent: #4b5563; --loja-cat-bg: #eef0f3; --loja-cat-text: #374151; }
+body.dark.classificacao-outros { --loja-cat-accent: #9ca3af; --loja-cat-bg: rgba(156, 163, 175, 0.20); --loja-cat-text: #d1d5db; }
+
+.perfil-classif-btn {
+  background: var(--loja-cat-bg, var(--surface-soft));
+  color: var(--loja-cat-text, var(--text-color));
+  border-color: var(--loja-cat-accent, var(--border-strong));
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.perfil-card {
+  border-color: var(--loja-cat-accent, var(--border-color));
+  transition: border-color 0.25s ease;
+}
+
+.perfil-badge {
+  background: var(--loja-cat-bg, var(--brand-soft));
+  color: var(--loja-cat-text, var(--brand));
+}
+
+.perfil-card-middle h3 {
+  color: var(--loja-cat-accent, var(--brand));
+}
+
+.perfil-action-btn {
+  background: var(--loja-cat-bg, var(--brand-soft));
+  color: var(--loja-cat-text, var(--brand));
+  border-color: var(--loja-cat-accent, var(--brand));
+}
+
+.perfil-action-btn:hover {
+  background: var(--loja-cat-accent, var(--brand));
+  color: #ffffff;
+}
+
+.perfil-field input:focus,
+.perfil-phone:focus-within {
+  border-color: var(--loja-cat-accent, var(--brand));
+}
+/* #endregion */
